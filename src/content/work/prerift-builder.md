@@ -25,6 +25,7 @@ metrics:
     label: win rate for first-time players who used the tool
     tags: [Player outcomes]
 order: -3
+draft: true
 ---
 
 ## The barrier to entry was the information
