@@ -31,8 +31,7 @@ export const lenses: Lens[] = [
 
 export const site = {
   name: 'Courtney Chan',
-  // <em> renders in light italic (see .hero h1 em in global.css).
-  headline: 'Transforming static views into <em>dynamic</em>, user-centric experiences.',
+  headline: 'Giving regulated products the design love they deserve.',
   description:
     'Courtney Chan is a Senior Product Designer at Knowledge Coop, designing user-centric and data-driven solutions.',
   email: 'courtneychan.design@gmail.com',

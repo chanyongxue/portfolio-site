@@ -4,17 +4,19 @@ import { url } from '../lib/url';
 
 // Contact links live in the header (there is no footer). Each pill has a tooltip underneath:
 // the email address for Email, and "Leaving portfolio" for links that open another site in a new tab.
-const nav = [
-  { label: 'Email', href: `mailto:${site.email}`, tip: site.email, external: false },
-  ...site.links.map((link) => ({ ...link, tip: 'Leaving portfolio', external: true })),
-];
+// Profile links sit in the middle; Email sits on the right, like a call to action.
+const links = site.links.map((link) => ({ ...link, tip: 'Leaving portfolio', external: true }));
+const email = { label: 'Email', href: `mailto:${site.email}`, tip: site.email, external: false };
+const groups = [links, [email]];
 ---
 
 <header class="site-header">
   <a class="site-name" href={url('/')}>{site.name}</a>
-  <nav class="site-nav mono" aria-label="Contact">
+  <nav class="site-nav" aria-label="Contact">
     {
-      nav.map((item) => (
+      groups.map((group) => (
+        <span class="nav-group">
+        {group.map((item) => (
         <a
           href={item.href}
           target={item.external ? '_blank' : undefined}
@@ -28,6 +30,8 @@ const nav = [
             {item.external && <span class="visually-hidden"> (opens in a new tab)</span>}
           </span>
         </a>
+        ))}
+        </span>
       ))
     }
   </nav>

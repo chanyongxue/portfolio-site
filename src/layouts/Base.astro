@@ -45,7 +45,7 @@ const ogImage = image ? new URL(asset(image), Astro.site).href : undefined;
       document.documentElement.classList.add('js');
     </script>
   </head>
-  <body>
+  <body class={current === 'work' ? 'home' : undefined}>
     <a class="skip mono" href="#main">Skip to content</a>
     <div class="wrap">
       <Header />
