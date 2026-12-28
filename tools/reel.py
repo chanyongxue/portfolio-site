@@ -15,13 +15,16 @@ import cairocffi as cairo
 import cv2
 import numpy as np
 
-W, H, FPS, DUR = 1920, 800, 30, 24.0
+W, H, FPS, DUR = 1920, 800, 30, 26.4
+T0 = 6.5  # the desk scene runs first; everything after is timed from T0
 N = int(DUR * FPS)
 PAPER = (0.937, 0.933, 0.913)
 SHEET = (0.972, 0.969, 0.955)
 INK = (0.102, 0.098, 0.094)
 BURG = (0.478, 0.118, 0.173)
 WHITE = (1, 1, 1)
+WOOD = (0.84, 0.75, 0.62)
+DESK = (0.885, 0.87, 0.835)
 COFFEE = (0.23, 0.10, 0.09)
 
 
@@ -322,10 +325,10 @@ def frame_w(t):
     return lerp(DW, MW, p), lerp(DH, MH, p)
 
 
-def camera(t):
+def camera_main(t):
     keys = [
-        (0.0, -300, -310, 1.22),
-        (4.0, -300, -310, 1.22),
+        (0.0, -300, -310, 1.6),
+        (4.0, -300, -310, 1.6),
         (7.0, 1250, -20, 0.47),
         (8.5, 1250, -20, 0.47),
         (10.1, 5000, 10, 1.0),
@@ -333,15 +336,34 @@ def camera(t):
         (13.9, 4760, 20, 0.92),
         (14.3, 4760, 20, 0.92),
         (15.8, 5842, 110, 0.52),
-        (18.6, 5842, 110, 0.52),
-        (20.0, 8640, 10, 1.12),
-        (24.0, 8640, 10, 1.12),
+        (40.0, 5842, 110, 0.52),
     ]
     for (t0, x0, y0, z0), (t1, x1, y1, z1) in zip(keys, keys[1:]):
         if t <= t1:
             p = ease(seg(t, t0, t1))
             return lerp(x0, x1, p), lerp(y0, y1, p), math.exp(lerp(math.log(z0), math.log(z1), p))
     return keys[-1][1:]
+
+
+DESK_KEYS = [
+    (0.0, -640, -170, 0.62),
+    (1.0, -640, -170, 0.62),
+    (2.0, -1380, -170, 0.88),
+    (4.15, -1380, -170, 0.88),
+    (4.75, -300, -260, 0.62),
+    (4.95, -300, -260, 0.62),
+    (6.5, -300, -310, 1.6),
+]
+
+
+def camera(t):
+    if t >= T0:
+        return camera_main(t - T0)
+    for (t0, x0, y0, z0), (t1, x1, y1, z1) in zip(DESK_KEYS, DESK_KEYS[1:]):
+        if t <= t1:
+            p = ease(seg(t, t0, t1))
+            return lerp(x0, x1, p), lerp(y0, y1, p), math.exp(lerp(math.log(z0), math.log(z1), p))
+    return DESK_KEYS[-1][1:]
 
 
 def w2s(pt, cam):
@@ -403,7 +425,7 @@ def cursor(t, cam):
 
 
 CTA_PT = (FRAME_L + 12 + 16 + 65, FRAME_T + BAR + 4 + 170 + 18)
-CLICKS = sorted([s['t0'] for s in stickies if s['s1']] + [10.35, 10.6, 10.95, 14.15, ripples_t])
+CLICKS = sorted([s['t0'] for s in stickies if s['s1']] + [10.35, 10.6, 10.95, 14.15])
 
 
 def pressing(t):
@@ -754,26 +776,28 @@ def draw_coffee(ctx, t, boil):
 def draw_cursor(ctx, t, cam):
     (x, y), _ = cursor(t, cam)
     press = pressing(t)
-    # click burst: a ring and eight ticks flying out from the tip
+    pop = back(seg(t, 0.0, 0.35))
+    if pop <= 0.01:
+        return
+    # click marks: three short strokes flicking out above the tip, like a hand-drawn "click!"
     for c in CLICKS:
-        q = seg(t, c, c + 0.45)
+        q = seg(t, c - 0.02, c + 0.5)
         if 0 < q < 1:
-            e = ease_out(q)
-            big = 1.6 if c == ripples_t else 1.0
-            ctx.arc(x, y, (10 + 46 * e) * big, 0, 2 * math.pi)
-            ctx.set_source_rgba(*BURG, 1 - q)
-            ctx.set_line_width(5 * (1 - q) + 1)
+            grow = ease_out(seg(q, 0, 0.22))
+            shrink = ease(seg(q, 0.55, 1))
+            for inner, outer in (((14, -20), (14, -60)), ((34, -10), (40, -34)), ((45, -1), (76, -9))):
+                ix, iy = x + inner[0] * 1.05, y + inner[1] * 1.05
+                ox_, oy_ = x + outer[0] * 1.05, y + outer[1] * 1.05
+                ax, ay = lerp(ix, ox_, shrink), lerp(iy, oy_, shrink)
+                bx, by_ = lerp(ix, ox_, grow), lerp(iy, oy_, grow)
+                if math.hypot(bx - ax, by_ - ay) > 2:
+                    ctx.move_to(ax, ay)
+                    ctx.line_to(bx, by_)
+            ctx.set_source_rgb(*INK)
+            ctx.set_line_width(5.5)
+            ctx.set_line_cap(cairo.LINE_CAP_ROUND)
             ctx.stroke()
-            for k in range(8):
-                a = k * math.pi / 4 + 0.39
-                r0, r1 = (22 + 40 * e) * big, (34 + 58 * e) * big
-                ctx.move_to(x + math.cos(a) * r0, y + math.sin(a) * r0)
-                ctx.line_to(x + math.cos(a) * r1, y + math.sin(a) * r1)
-            ctx.set_source_rgba(*(INK if c != ripples_t else BURG), 1 - q)
-            ctx.set_line_width(5)
-            ctx.set_line_cap(cairo.LINE_CAP_SQUARE)
-            ctx.stroke()
-    s = 0.84 if press else 1.0
+    s = (0.84 if press else 1.0) * pop
     ctx.save()
     ctx.translate(x, y)
     ctx.scale(s * 2.1, s * 2.1)
@@ -821,7 +845,7 @@ def phone_shrink(t):
 def draw_us(ctx, t, boil):
     if t < 14.5:
         return
-    fade = 1 - seg(t, 19.4, 20.0)
+    fade = 1.0
     side = 18
     up = np.clip((t - DOT_T) / 0.35, 0, 1)
     sc = np.where(up > 0, [back(u) for u in up], 0) * side
@@ -861,40 +885,280 @@ def draw_us(ctx, t, boil):
         fill(ctx, BURG, fade)
 
 
+# ---- the desk (opening, before T0)
+COASTER = (-1450, 122)
+LAMP_X = 420
+
+
+def mug_shape(ctx, cx, by):
+    ctx.new_path()
+    ctx.move_to(cx - 85, by - 190)
+    ctx.line_to(cx + 85, by - 190)
+    ctx.line_to(cx + 75, by - 28)
+    ctx.arc(cx + 47, by - 28, 28, 0, math.pi / 2)
+    ctx.line_to(cx - 47, by)
+    ctx.arc(cx - 47, by - 28, 28, math.pi / 2, math.pi)
+    ctx.close_path()
+
+
+def ellipse(ctx, cx, cy, rx, ry, rot=0.0):
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.rotate(rot)
+    ctx.scale(rx, ry)
+    ctx.arc(0, 0, 1, 0, 2 * math.pi)
+    ctx.restore()
+
+
+GRAIN_RINGS = [Path([(COASTER[0] + 8 + rx * math.cos(a), COASTER[1] + 2 + rx * 0.26 * math.sin(a))
+                     for a in np.linspace(0, 2 * math.pi, 16)], seed=1200 + i) for i, rx in enumerate((112, 76, 40))]
+WALL_STICKY = [(-1620, -640, WHITE, -0.06), (-1470, -660, BURG, 0.05), (-1320, -630, WHITE, 0.03)]
+WALL_LINES = [[Path([(-38, -24 + j * 22), (0, -22 + j * 22), (30 - 12 * j, -24 + j * 22)], seed=1300 + i * 5 + j, n=6)
+               for j in range(3)] for i in range(3)]
+MUG_STEAM = [Path([(-30 + i * 34, -205), (-12 + i * 34, -260), (-38 + i * 34, -320), (-16 + i * 34, -385)],
+                  seed=1400 + i) for i in range(3)]
+SWOOSH = [Path([(-120, -230), (-150, -205), (-140, -170)], seed=1450, n=8),
+          Path([(118, -232), (150, -210), (142, -178)], seed=1451, n=8)]
+
+
+def draw_desk_back(ctx, t, boil):
+    # wall, desk top and front, laptop, lamp, coaster: everything behind the mug
+    ctx.rectangle(-5000, -30, 10000, 360)
+    fill(ctx, DESK)
+    ctx.rectangle(-5000, 330, 10000, 1400)
+    fill(ctx, INK)
+    edge = Path([(-5000, -30), (5000, -30)], seed=1500, n=4)
+    pencil(ctx, Path(np.linspace((-5000, -30), (5000, -30), 120), 1500, smooth=False), boil, 1, 3, INK, amp=2,
+           double=False)
+    for i, (x, y, col, rot) in enumerate(WALL_STICKY):
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(rot)
+        ctx.rectangle(-60 + 5, -60 + 6, 120, 120)
+        fill(ctx, INK, 0.12)
+        ctx.rectangle(-60, -60, 120, 120)
+        fill(ctx, col)
+        ctx.rectangle(-60, -60, 120, 120)
+        ctx.set_source_rgb(*INK)
+        ctx.set_line_width(3)
+        ctx.stroke()
+        ctx.rectangle(-8, -72, 16, 16)
+        fill(ctx, INK if col is BURG else BURG)
+        for ln in WALL_LINES[i]:
+            pencil(ctx, ln, boil, 1, 3, WHITE if col is BURG else INK, amp=1, double=False)
+        ctx.restore()
+    # lamp
+    ellipse(ctx, LAMP_X, 30, 110, 24)
+    fill(ctx, INK)
+    ctx.move_to(LAMP_X, 20)
+    ctx.line_to(LAMP_X + 90, -380)
+    ctx.line_to(LAMP_X + 300, -470)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(22)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    ctx.stroke()
+    ctx.arc(LAMP_X + 90, -380, 22, 0, 2 * math.pi)
+    fill(ctx, INK)
+    ctx.save()
+    ctx.translate(LAMP_X + 300, -470)
+    ctx.rotate(-0.35)
+    ctx.move_to(-70, -40)
+    ctx.line_to(70, -40)
+    ctx.line_to(120, 70)
+    ctx.line_to(-120, 70)
+    ctx.close_path()
+    fill(ctx, BURG)
+    ctx.restore()
+    # laptop: lid (the screen is the design window, drawn afterwards) and base
+    ellipse(ctx, -300, 30, 600, 26)
+    fill(ctx, INK, 0.12)
+    rrect(ctx, -704, -590, 808, 552, 26)
+    fill(ctx, INK)
+    ctx.move_to(-770, -40)
+    ctx.line_to(170, -40)
+    ctx.line_to(250, 22)
+    ctx.line_to(-850, 22)
+    ctx.close_path()
+    fill(ctx, (0.24, 0.23, 0.22))
+    ctx.rectangle(-850, 14, 1100, 10)
+    fill(ctx, INK)
+    rrect(ctx, -380, -40, 160, 12, 6)
+    fill(ctx, INK)
+    # coaster
+    cx, cy = COASTER
+    ellipse(ctx, cx, cy + 16, 152, 40)
+    fill(ctx, INK)
+    ellipse(ctx, cx, cy, 152, 40)
+    fill(ctx, WOOD)
+    for r in GRAIN_RINGS:
+        pencil(ctx, r, boil, 1, 2.2, INK, amp=1.2, alpha=0.45, double=False)
+    ellipse(ctx, cx, cy, 152, 40)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(4)
+    ctx.stroke()
+
+
+def mug_motion(t):
+    # offset of the mug from its resting spot, its tilt, and the coffee's slosh angle
+    a = ease_out(seg(t, 1.5, 2.6))
+    b = ease(seg(t, 2.6, 3.0))
+    ox = lerp(lerp(640, 40, a), 0, b)
+    oy = lerp(lerp(-780, -90, a), 0, b)
+    tilt = -0.07 * (1 - seg(t, 2.5, 2.95))
+    if t < 3.0:
+        slosh = 0.16 * (1 - seg(t, 2.6, 3.0)) * math.sin(t * 9)
+    else:
+        u = t - 3.0
+        slosh = 0.32 * math.exp(-u * 3.2) * math.sin(u * 15)
+    return ox, oy, tilt, slosh
+
+
+def draw_hand(ctx, hx, hy):
+    # a sleeve coming in from the top right, a burgundy cuff, and a fist around the handle
+    ctx.move_to(hx + 60, hy - 60)
+    ctx.line_to(hx + 600, hy - 760)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(124)
+    ctx.set_line_cap(cairo.LINE_CAP_BUTT)
+    ctx.stroke()
+    ctx.move_to(hx + 52, hy - 50)
+    ctx.line_to(hx + 92, hy - 102)
+    ctx.set_source_rgb(*BURG)
+    ctx.set_line_width(130)
+    ctx.stroke()
+    ctx.save()
+    ctx.translate(hx + 6, hy - 4)
+    ctx.rotate(-0.55)
+    rrect(ctx, -58, -46, 116, 92, 34)
+    fill(ctx, WHITE)
+    rrect(ctx, -58, -46, 116, 92, 34)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    for j in range(3):
+        ctx.move_to(-48, -18 + j * 20)
+        ctx.line_to(-14, -18 + j * 20)
+    ctx.set_line_width(4)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.stroke()
+    rrect(ctx, -70, -60, 64, 34, 17)
+    fill(ctx, WHITE)
+    rrect(ctx, -70, -60, 64, 34, 17)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    ctx.restore()
+
+
+def draw_desk_front(ctx, t, boil):
+    ox, oy, tilt, slosh = mug_motion(t)
+    cx, by = COASTER[0] + ox, COASTER[1] + oy
+    if t < 1.5:
+        return
+    q = seg(t, 3.0, 3.35)
+    sq = 1 - 0.07 * math.sin(q * math.pi) if 0 < q < 1 else 1
+    ctx.save()
+    ctx.translate(cx, by)
+    ctx.rotate(tilt)
+    ctx.scale(1 / math.sqrt(sq), sq)
+    # handle, body, band, rim, coffee
+    ctx.arc(98, -100, 46, -1.5, 1.5)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(24)
+    ctx.set_line_cap(cairo.LINE_CAP_BUTT)
+    ctx.stroke()
+    mug_shape(ctx, 0, 0)
+    fill(ctx, INK)
+    ctx.save()
+    mug_shape(ctx, 0, 0)
+    ctx.clip()
+    ctx.rectangle(-100, -112, 200, 44)
+    fill(ctx, BURG)
+    ctx.rectangle(-58, -170, 13, 140)
+    fill(ctx, WHITE, 0.22)
+    ctx.restore()
+    ellipse(ctx, 0, -190, 85, 18)
+    fill(ctx, SHEET)
+    ctx.save()
+    ellipse(ctx, 0, -187, 73, 13)
+    ctx.clip()
+    ctx.set_source_rgb(*COFFEE)
+    ctx.paint()
+    ellipse(ctx, slosh * 90, -190 - abs(slosh) * 20, 80, 12, slosh * 0.9)
+    fill(ctx, (0.36, 0.17, 0.14))
+    ctx.restore()
+    ctx.restore()
+    # slosh: two swoosh marks and a couple of drops
+    sw = seg(t, 3.0, 3.25)
+    fo = 1 - seg(t, 3.55, 3.9)
+    if sw > 0 and fo > 0:
+        ctx.save()
+        ctx.translate(cx, by)
+        for p in SWOOSH:
+            pencil(ctx, p, boil, sw, 4, INK, amp=1.5, alpha=fo, double=False)
+        ctx.restore()
+    for i, (vx, vy) in enumerate(((-40, -520), (55, -600))):
+        u = t - 3.02 - i * 0.04
+        if 0 < u < 0.42:
+            x = cx + vx * u * 0.6
+            y = by - 196 + vy * u + 2600 * u * u
+            ctx.arc(x, y, 9 - i * 2, 0, 2 * math.pi)
+            fill(ctx, COFFEE)
+    # steam once it is down
+    for i, st in enumerate(MUG_STEAM):
+        f = seg(t, 3.5 + i * 0.12, 4.3 + i * 0.12)
+        if f > 0:
+            ctx.save()
+            ctx.translate(cx, by)
+            pencil(ctx, st, boil, f, 4, INK, amp=5)
+            ctx.restore()
+    # the hand: carries the mug in, lets go, leaves
+    hx, hy = cx + 104, by - 100
+    if t > 3.35:
+        a = ease(seg(t, 3.35, 4.1))
+        hx, hy = hx + 640 * a, hy - 760 * a
+    if t < 4.1:
+        draw_hand(ctx, hx, hy)
+
+
 def draw_scene(ctx, t):
     boil = int(t * FPS) // 4
     cam = camera(t)
+    tm = t - T0
     ctx.set_source_rgb(*PAPER)
     ctx.paint()
     ctx.save()
     ctx.translate(W / 2, H / 2)
     ctx.scale(cam[2], cam[2])
     ctx.translate(-cam[0], -cam[1])
-    draw_window(ctx, t, boil)
-    draw_map(ctx, t, boil)
-    for s in stickies:
-        draw_sticky(ctx, s, t, boil)
-    f1 = ease(seg(t, 8.4, 10.0))
+    desk_a = 1 - seg(tm, 4.0, 5.0)
+    if desk_a > 0:
+        ctx.push_group()
+        draw_desk_back(ctx, t, boil)
+        ctx.pop_group_to_source()
+        ctx.paint_with_alpha(desk_a)
+    draw_window(ctx, tm, boil)
+    if desk_a > 0 and t < T0:
+        draw_desk_front(ctx, t, boil)
+    draw_map(ctx, tm, boil)
+    for st in stickies:
+        draw_sticky(ctx, st, tm, boil)
+    f1 = ease(seg(tm, 8.4, 10.0))
     pencil(ctx, link1, boil, f1, 4.5, INK, amp=3)
     if f1 >= 1:
         arrowhead(ctx, link1, boil, 4.5, INK, 30)
-    draw_us(ctx, t, boil)
-    ps = phone_shrink(t)
-    if ps > 0.04 and t < 15.4:
+    draw_us(ctx, tm, boil)
+    ps = phone_shrink(tm)
+    if ps > 0.04 and tm < 15.4:
         ctx.save()
         ctx.translate(PHONE_C[0], PHONE_C[1])
         ctx.scale(ps, ps)
         ctx.translate(-PHONE_C[0], -PHONE_C[1])
-        draw_phone_bezel(ctx, t)
-        draw_wire(ctx, t, boil)
+        draw_phone_bezel(ctx, tm)
+        draw_wire(ctx, tm, boil)
         ctx.restore()
-    f2 = ease(seg(t, 18.6, 20.0))
-    pencil(ctx, link2, boil, f2, 4.5, INK, amp=3)
-    if f2 >= 1:
-        arrowhead(ctx, link2, boil, 4.5, INK, 30)
-    draw_coffee(ctx, t, boil)
     ctx.restore()
-    draw_cursor(ctx, t, cam)
+    if tm >= 0:
+        draw_cursor(ctx, tm, cam)
 
 
 # ---------------------------------------------------------------- grain
