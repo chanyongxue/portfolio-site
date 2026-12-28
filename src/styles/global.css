@@ -1362,13 +1362,9 @@ main {
   object-fit: cover;
 }
 
-/* Cursor pill over tiles (mouse only). */
-.has-view-pill .home .cell,
-.home.has-view-pill .cell {
-  cursor: none;
-}
-
-.has-view-pill .cell {
+/* Cursor pill over tile thumbnails (mouse only). It sits on the pointer and only scales:
+   it grows in on the thumbnail and shrinks away where it is when the pointer leaves. */
+.has-view-pill .cell .frame {
   cursor: none;
 }
 
@@ -1389,8 +1385,8 @@ main {
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  scale: 0.6;
-  transition: opacity 0.2s ease, scale 0.25s cubic-bezier(0.22, 0.75, 0.3, 1);
+  scale: 0;
+  transition: scale 0.22s cubic-bezier(0.22, 0.75, 0.3, 1), opacity 0.18s ease;
 }
 
 .has-view-pill .view-pill {
@@ -1400,6 +1396,12 @@ main {
 .view-pill.is-on {
   opacity: 1;
   scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-pill {
+    transition: none;
+  }
 }
 
 .view-pill svg {

@@ -104,24 +104,15 @@ const tabs = [
 
 <script is:inline>
   (() => {
+    // Mouse only: over a thumbnail the cursor becomes the pill, pinned to the pointer (no trailing).
+    // Leaving the thumbnail shrinks it away where it is.
     const pill = document.querySelector('.view-pill');
     if (!pill || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     document.documentElement.classList.add('has-view-pill');
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let x = 0, y = 0, px = 0, py = 0, raf = 0;
-    const place = () => pill.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
-    const tick = () => {
-      px += (x - px) * 0.25;
-      py += (y - py) * 0.25;
-      place();
-      raf = Math.abs(x - px) + Math.abs(y - py) > 0.3 ? requestAnimationFrame(tick) : 0;
-    };
     addEventListener('pointermove', (e) => {
-      x = e.clientX; y = e.clientY;
-      const over = e.target instanceof Element && e.target.closest('.cell');
-      if (over && !pill.classList.contains('is-on')) { px = x; py = y; place(); }
+      const over = e.target instanceof Element && e.target.closest('.cell .frame');
+      if (over) pill.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
       pill.classList.toggle('is-on', !!over);
-      if (still) { px = x; py = y; place(); } else if (!raf) raf = requestAnimationFrame(tick);
     }, { passive: true });
     document.addEventListener('pointerleave', () => pill.classList.remove('is-on'));
   })();
