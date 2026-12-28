@@ -31,7 +31,7 @@ export const lenses: Lens[] = [
 
 export const site = {
   name: 'Courtney Chan',
-  headline: 'Giving regulated products the design love it deserves.',
+  headline: 'Giving regulated products the <em>design love</em> it deserves.',
   description:
     'Courtney Chan is a Senior Product Designer at Knowledge Coop, designing user-centric and data-driven solutions.',
   email: 'courtneychan.design@gmail.com',
