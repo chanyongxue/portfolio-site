@@ -16,6 +16,8 @@ coverAlt: ParkKing cover
 coverWidth: 3763
 coverHeight: 1791
 thumb: /images/work/parkking/parkking-cover.webp
+initiative: "ParkKing"
+serves: "Peer-to-peer parking rentals that turn unused spaces into income."
 order: 5
 ---
 

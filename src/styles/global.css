@@ -1172,6 +1172,8 @@ main {
   --ink: #0a0a0a;
   --muted: #6b6b6b;
   --rule: #cfcfcf;
+  --accent: #7a1e2c; /* burgundy, shared with the reel */
+  --sans: 'Golos Text Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 16px;
 }
 
@@ -1301,64 +1303,107 @@ main {
   border-radius: 0;
 }
 
-/* Tiles: name and date above square-cornered media, the headline below. */
+/* Tiles: the initiative in bold, the media, then the title and how it serves its industry.
+   Hovering lifts a white card behind the tile. */
 .home .cards {
-  margin: 0;
-  gap: clamp(56px, 7vw, 104px) 24px;
+  margin: 0 -16px;
+  gap: clamp(32px, 4vw, 56px) 8px;
 }
 
 .home .cell {
-  gap: 12px;
-  padding: 0;
-  border-radius: 0;
+  gap: 0;
+  padding: 16px 16px 24px;
+  border-radius: 20px;
 }
 
 .home .cell:hover,
 .home .cell:focus-visible {
-  background: none;
+  background: #fff;
 }
 
-.home .cell-meta {
-  justify-content: space-between;
-  font-size: 16px;
-  color: var(--ink);
-}
-
-.home .cell-meta span + span::before {
-  content: none;
-}
-
-.home .cell-meta span + span {
-  color: var(--muted);
+.home .cell-initiative {
+  margin-bottom: 12px;
+  font-weight: 650;
 }
 
 .home .cell .frame {
-  border-radius: 0;
+  border-radius: 10px;
   background: var(--panel);
 }
 
-.home .cell .frame video,
-.home .cell .frame img {
-  transition: transform 0.6s cubic-bezier(0.22, 0.75, 0.3, 1);
-}
-
-.home .cell:hover .frame video,
-.home .cell:hover .frame img {
-  transform: scale(1.02);
-}
-
 .home .cell h3 {
-  margin-top: 4px;
-  max-width: 24em;
-  font-size: clamp(20px, 1.8vw, 26px);
+  margin-top: 16px;
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
-.home .cell:hover h3 {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+.home .cell-serves {
+  margin-top: 6px;
+  max-width: 34em;
+  color: var(--muted);
+}
+
+/* Full-bleed reel under the headline. */
+.reel {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin: 0 0 clamp(64px, 8vw, 120px) -50vw;
+  aspect-ratio: 12 / 5;
+  background: #efeee9;
+  overflow: hidden;
+}
+
+.reel video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Cursor pill over tiles (mouse only). */
+.has-view-pill .home .cell,
+.home.has-view-pill .cell {
+  cursor: none;
+}
+
+.has-view-pill .cell {
+  cursor: none;
+}
+
+.view-pill {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.2s ease, scale 0.25s cubic-bezier(0.22, 0.75, 0.3, 1);
+}
+
+.has-view-pill .view-pill {
+  display: inline-flex;
+}
+
+.view-pill.is-on {
+  opacity: 1;
+  scale: 1;
+}
+
+.view-pill svg {
+  color: #fff;
 }
 
 @media (max-width: 760px) {
@@ -1377,17 +1422,57 @@ main {
 
   .home .cards {
     grid-template-columns: minmax(0, 1fr);
-    margin: 0;
+    margin: 0 -12px;
   }
 
   .home .cell {
-    padding: 0;
+    padding: 12px 12px 20px;
   }
+
+}
+
+
+
+/* Blocky snowflake logo beside the name. Hover: a quarter turn while the pixels spread. */
+.site-header .site-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.logo rect {
+  fill: var(--ink);
+  transition: transform 0.5s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+
+.logo rect.core {
+  fill: var(--accent);
+}
+
+.site-name:hover .logo,
+.site-name:focus-visible .logo {
+  transform: rotate(90deg);
+}
+
+.site-name:hover .logo rect,
+.site-name:focus-visible .logo rect {
+  transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px));
+}
+
+.site-name:hover {
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home .cell:hover .frame video,
-  .home .cell:hover .frame img {
-    transform: none;
+  .logo,
+  .logo rect {
+    transition: none;
   }
 }

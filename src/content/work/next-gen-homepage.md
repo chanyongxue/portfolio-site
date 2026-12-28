@@ -21,6 +21,8 @@ video:
   poster: /images/work/next-gen-homepage/homepage-add-poster.webp
   alt: In Edit mode, the cursor moves across the four ways to add content (write a note, add from Library, upload new content and add a widget), then opens a section's Add menu with the same four options.
   caption: Edit mode. Four ways to add content, available in every section.
+initiative: "Next Generation of Knowledge Coop"
+serves: "An intranet homepage admins at regulated companies can update without breaking the design."
 order: -1
 ---
 

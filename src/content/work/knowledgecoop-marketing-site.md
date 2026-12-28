@@ -22,6 +22,8 @@ metrics:
     label: conversion rate, year over year
     tags: [Conversion]
 thumb: /images/work/knowledgecoop-marketing-site/marketing-site-thumbnail.webp
+initiative: "Knowledge Coop web platform"
+serves: "Three sites and two payment systems brought together into one for mortgage professionals."
 order: 3
 ---
 

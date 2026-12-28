@@ -16,6 +16,8 @@ coverAlt: Sortara cover with high fidelity screens of the list creator and AI to
 coverWidth: 3763
 coverHeight: 1791
 thumb: /images/work/sortara/sortara.webp
+initiative: "Sortara"
+serves: "AI organization across platforms for people who live by their lists."
 order: 4
 ---
 

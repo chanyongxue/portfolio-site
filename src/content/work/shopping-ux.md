@@ -33,6 +33,8 @@ metrics:
   - value: 80%+
     label: of Coop+ users surveyed are licensed in more than 1 state
 thumb: /images/work/shopping-ux/shopping-thumbnail.webp
+initiative: "Coop+ membership"
+serves: "A multi-item cart so mortgage professionals can buy continuing-education courses in one checkout."
 order: 2
 ---
 

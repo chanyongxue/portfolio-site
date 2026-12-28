@@ -46,6 +46,9 @@ const work = defineCollection({
     thumbPoster: z.string().optional(),
     /** Set false to keep the cover for cards and sharing but leave it off the case study page (e.g. when a video leads instead). */
     showCover: z.boolean().default(true),
+    // Home tile: the bold line above the media, and how the project serves its industry (under the title).
+    initiative: z.string().optional(),
+    serves: z.string().optional(),
     order: z.number(),
     /** Drafts are left out of the built site. */
     draft: z.boolean().default(false),

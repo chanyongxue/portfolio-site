@@ -16,6 +16,8 @@ coverAlt: Elevate You cover
 coverWidth: 3763
 coverHeight: 1791
 thumb: /images/work/elevate-you/elevate-you.webp
+initiative: "BetterForYou"
+serves: "A self-betterment program app that supports prison reform."
 order: 6
 ---
 

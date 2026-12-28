@@ -8,10 +8,29 @@ import { url } from '../lib/url';
 const links = site.links.map((link) => ({ ...link, tip: 'Leaving portfolio', external: true }));
 const email = { label: 'Email', href: `mailto:${site.email}`, tip: site.email, external: false };
 const groups = [links, [email]];
+
+// Blocky snowflake: a 7×7 pixel grid. On hover it spins a quarter turn (landing back on itself,
+// since the shape is symmetric) while each pixel pushes out from the centre.
+const flake = ['#..#..#', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '#..#..#'];
+const pixels = flake.flatMap((row, y) =>
+  [...row].flatMap((c, x) => {
+    if (c !== '#') return [];
+    const dx = x - 3;
+    const dy = y - 3;
+    const d = Math.max(Math.abs(dx), Math.abs(dy));
+    const push = d === 0 ? 0 : (0.5 * d) / 3 / Math.hypot(dx, dy);
+    return [{ x, y, center: d === 0, style: `--x:${(dx * push).toFixed(3)};--y:${(dy * push).toFixed(3)}` }];
+  }),
+);
 ---
 
 <header class="site-header">
-  <a class="site-name" href={url('/')}>{site.name}</a>
+  <a class="site-name" href={url('/')}>
+    <svg class="logo" viewBox="-1 -1 9 9" aria-hidden="true">
+      {pixels.map((p) => <rect x={p.x} y={p.y} width="1" height="1" class={p.center ? 'core' : undefined} style={p.style} />)}
+    </svg>
+    <span>{site.name}</span>
+  </a>
   <nav class="site-nav" aria-label="Contact">
     {
       groups.map((group) => (

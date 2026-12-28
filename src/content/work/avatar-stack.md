@@ -21,6 +21,8 @@ video:
   poster: /images/work/avatar-stack/stack-pagechange-poster.webp
   alt: Moving to a page others are on switches the avatar stack from 24 online to On this page, with focus rings. Moving to a page nobody else is on switches it back. Then the first change replays slowed four times, labeled by phase.
   caption: Page change, at real speed and then slowed 4× so each phase is visible.
+initiative: "Next Generation of Knowledge Coop"
+serves: "Live presence that helps compliance-driven teams see who's around on their intranet."
 order: -2
 ---
 

@@ -17,6 +17,8 @@ coverHeight: 618
 thumb: /images/work/next-gen-profile/next-gen-profile-thumbnail.webp
 thumbVideo: /images/work/next-gen-profile/next-gen-profile-walkthrough.mp4
 thumbPoster: /images/work/next-gen-profile/next-gen-profile-walkthrough-poster.webp
+initiative: "Next Generation of Knowledge Coop"
+serves: "Profiles that surface the certifications, communities and work that people in regulated industries look for."
 order: 0
 ---
 

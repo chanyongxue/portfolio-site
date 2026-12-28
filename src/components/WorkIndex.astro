@@ -39,9 +39,14 @@ const tabs = [
   <h1 data-type set:html={site.headline} />
 </section>
 
+<!-- Full-bleed reel under the headline, like ndstudio.gov. Decorative, so it is hidden from screen readers. -->
+<div class="reel" aria-hidden="true">
+  <video src={url('/images/home/reel.mp4')} poster={url('/images/home/reel-poster.webp')} autoplay muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
+</div>
+
 <section id="work" aria-labelledby="work-label">
   <div class="work-head">
-    <h2 id="work-label">Selected work</h2>
+    <h2 id="work-label">Latest initiatives</h2>
     <div class="lens-tabs">
       <!-- The pill behind the current tab. motion.js slides it between tabs. -->
       <span class="lens-indicator" aria-hidden="true"></span>
@@ -80,9 +85,9 @@ const tabs = [
             image={project.data.thumb ?? project.data.cover}
             video={project.data.thumbVideo ?? project.data.video?.src}
             poster={project.data.thumbPoster ?? project.data.video?.poster}
-            label={project.data.title}
-            chip={project.data.timeline ?? project.data.audience}
-            title={project.data.headline}
+            initiative={project.data.initiative ?? project.data.company}
+            title={project.data.title}
+            serves={project.data.serves ?? project.data.headline}
             eager={i < 4}
           />
         </li>
@@ -90,3 +95,34 @@ const tabs = [
     }
   </ul>
 </section>
+
+<!-- On a mouse, the cursor over a tile becomes a "View more" pill that follows the pointer. -->
+<div class="view-pill" aria-hidden="true">
+  View more
+  <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" /></svg>
+</div>
+
+<script is:inline>
+  (() => {
+    const pill = document.querySelector('.view-pill');
+    if (!pill || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    document.documentElement.classList.add('has-view-pill');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let x = 0, y = 0, px = 0, py = 0, raf = 0;
+    const place = () => pill.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
+    const tick = () => {
+      px += (x - px) * 0.25;
+      py += (y - py) * 0.25;
+      place();
+      raf = Math.abs(x - px) + Math.abs(y - py) > 0.3 ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('pointermove', (e) => {
+      x = e.clientX; y = e.clientY;
+      const over = e.target instanceof Element && e.target.closest('.cell');
+      if (over && !pill.classList.contains('is-on')) { px = x; py = y; place(); }
+      pill.classList.toggle('is-on', !!over);
+      if (still) { px = x; py = y; place(); } else if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => pill.classList.remove('is-on'));
+  })();
+</script>
