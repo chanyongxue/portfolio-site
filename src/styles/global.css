@@ -1820,3 +1820,52 @@ main {
 .home .hero {
   padding-bottom: clamp(56px, 7vw, 104px);
 }
+
+/* The bouncing asterisk (see WorkIndex.astro). */
+.star-ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.star-ball.is-fixed {
+  position: fixed;
+}
+
+.sb-squash {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+
+.star-ball svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--ink);
+}
+
+.star-out .site-header .logo-star {
+  opacity: 0;
+}
+
+/* When the asterisk lands, the headline turns a touch bolder and each phrase it bounces on darkens and bolds. */
+.home .hero h1 {
+  transition: font-weight 0.35s ease-out;
+}
+
+.home .hero h1.is-struck {
+  font-weight: 580;
+}
+
+.home .hero-bio .hit {
+  transition: color 0.3s, font-weight 0.3s;
+}
+
+.home .hero-bio .hit.is-hit {
+  font-weight: 600;
+  color: var(--ink);
+}

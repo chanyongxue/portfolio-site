@@ -38,14 +38,15 @@ const headlineHtml = site.headline.replace(
   (_m, words) =>
     `<em class="brush"><span class="visually-hidden">${words}</span><svg viewBox="${LOVE_VIEWBOX}" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="${LOVE_PATH}" /></svg></em>`,
 );
+import { LOGO_STAR } from '../data/logo';
 ---
 
 <section class="hero">
   <!-- Glow behind the headline, drawn as ASCII characters that follow the cursor (see src/scripts/motion.js). -->
   <div class="glow" aria-hidden="true"><span class="glow-blob"></span></div>
-  <h1 data-type set:html={headlineHtml} />
+  <h1 set:html={headlineHtml} />
   <div class="hero-bio">
-    {site.bio.map((para) => <p data-reveal>{para}</p>)}
+    {site.bio.map((para) => <p data-reveal set:html={para} />)}
   </div>
 </section>
 
@@ -199,5 +200,167 @@ const headlineHtml = site.headline.replace(
     // content can scroll under a still pointer
     addEventListener('scroll', () => update(document.elementFromPoint(x, y)), { passive: true });
     document.addEventListener('pointerleave', () => update(null));
+  })();
+</script>
+
+<!--
+  On load, the logo's asterisk drops out of the header like a ball: it lands on "bar" (the headline turns a touch bolder),
+  bounces across the highlighted phrases in the bio, and comes to rest on the divider above the work grid. On the first
+  scroll it rolls off to the right, then rolls back in from the left along the header to its place in the logo.
+-->
+<script define:vars={{ STAR: LOGO_STAR }}>
+  (() => {
+    const h1 = document.querySelector('.hero h1');
+    const land = h1 && h1.querySelector('[data-land]');
+    const hits = [...document.querySelectorAll('.hero-bio .hit')];
+    const head = document.querySelector('#work .work-head');
+    const star = document.querySelector('.site-header .logo-star');
+    if (!h1 || !head || !star) return;
+    const settle = () => {
+      h1.classList.add('is-struck');
+      hits.forEach((el) => el.classList.add('is-hit'));
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || scrollY > 40) return settle();
+
+    const root = document.documentElement;
+    const BIG = 1.9; // the ball's size while it bounces, relative to the logo's asterisk
+    const r0 = star.getBoundingClientRect();
+    const w = r0.width;
+    const h = r0.height;
+    const ball = document.createElement('div');
+    ball.className = 'star-ball';
+    ball.setAttribute('aria-hidden', 'true');
+    ball.style.width = `${w}px`;
+    ball.style.height = `${h}px`;
+    ball.innerHTML = `<div class="sb-squash"><svg viewBox="1098.5 70 113.5 113.5"><path fill-rule="evenodd" d="${STAR}"/></svg></div>`;
+    const squashEl = ball.firstElementChild;
+    const svg = squashEl.firstElementChild;
+
+    // The ball is placed by its bottom centre, in page coordinates (viewport coordinates once it is fixed).
+    let x = r0.left + w / 2 + scrollX;
+    let y = r0.bottom + scrollY;
+    let size = 1;
+    let rot = 0;
+    let sx = 1;
+    let sy = 1;
+    const paint = () => {
+      ball.style.transform = `translate(${x - w / 2}px, ${y - h}px)`;
+      squashEl.style.transform = `scale(${size * sx}, ${size * sy})`;
+      svg.style.transform = `rotate(${rot}deg)`;
+    };
+    paint();
+    document.body.append(ball);
+    root.classList.add('star-out');
+
+    const tween = (ms, fn, ease = (t) => t) =>
+      new Promise((done) => {
+        const t0 = performance.now();
+        const step = (now) => {
+          const raw = Math.min(1, (now - t0) / ms);
+          fn(ease(raw), raw);
+          paint();
+          if (raw < 1) requestAnimationFrame(step);
+          else done();
+        };
+        requestAnimationFrame(step);
+      });
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    // Top centre of an element's first line, nudged down past the line's leading onto the letters.
+    const target = (el) => {
+      const r = el.getClientRects()[0] || el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 + scrollX, y: r.top + r.height * 0.14 + scrollY };
+    };
+
+    // One bounce: a parabola from where the ball is to the target, spinning the way it travels.
+    const hop = (tx, ty, ms, toSize = size) => {
+      const x0 = x;
+      const y0 = y;
+      const s0 = size;
+      const rot0 = rot;
+      const arc = 48 + Math.min(110, Math.abs(tx - x0) * 0.16);
+      const spin = ((tx - x0) / ((w * BIG) / 2)) * 57.3 * 0.5;
+      return tween(ms, (t) => {
+        x = x0 + (tx - x0) * t;
+        y = y0 + (ty - y0) * t - 4 * arc * t * (1 - t);
+        size = s0 + (toSize - s0) * t;
+        rot = rot0 + spin * t;
+      });
+    };
+    const squash = () =>
+      tween(170, (_t, raw) => {
+        const k = Math.sin(raw * Math.PI);
+        sx = 1 + 0.22 * k;
+        sy = 1 - 0.26 * k;
+      });
+
+    let landed = false;
+    let scrolled = false;
+    let rolling = false;
+
+    const roll = async () => {
+      if (rolling) return;
+      rolling = true;
+      removeEventListener('scroll', onScroll);
+      // Roll off to the right along the divider.
+      const x0 = x;
+      const rot0 = rot;
+      const end = scrollX + innerWidth + w * size;
+      const radius = (w * size) / 2;
+      await tween(
+        900,
+        (t) => {
+          x = x0 + (end - x0) * t;
+          rot = rot0 + ((x - x0) / radius) * 57.3;
+        },
+        (t) => t * t,
+      );
+      // Roll back in from the left along the header, shrinking to the logo's size, and settle in place.
+      ball.classList.add('is-fixed');
+      const L = star.getBoundingClientRect();
+      const tx = L.left + L.width / 2;
+      const start = -w * BIG;
+      const dist = tx - start;
+      const turns = Math.max(1, Math.round(dist / (Math.PI * w * 1.45)));
+      x = start;
+      y = L.bottom;
+      size = BIG;
+      rot = 0;
+      await tween(
+        1100,
+        (t) => {
+          x = start + dist * t;
+          size = BIG + (1 - BIG) * t;
+          rot = 360 * turns * t;
+        },
+        (t) => 1 - Math.pow(1 - t, 3),
+      );
+      root.classList.remove('star-out');
+      ball.remove();
+    };
+    const onScroll = () => {
+      scrolled = true;
+      if (landed) roll();
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+
+    (async () => {
+      await wait(450);
+      const a = target(land || h1);
+      await hop(a.x, a.y, 640, BIG);
+      h1.classList.add('is-struck');
+      await squash();
+      for (const el of hits) {
+        const p = target(el);
+        await hop(p.x, p.y, 440);
+        el.classList.add('is-hit');
+        await squash();
+      }
+      const d = head.getBoundingClientRect();
+      await hop(d.left + scrollX + Math.min(48, d.width * 0.08), d.top + scrollY, 620);
+      await squash();
+      landed = true;
+      if (scrolled) roll();
+    })();
   })();
 </script>

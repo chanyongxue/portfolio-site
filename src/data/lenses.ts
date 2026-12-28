@@ -31,10 +31,10 @@ export const lenses: Lens[] = [
 
 export const site = {
   name: 'Courtney Chan',
-  headline: 'Raising the bar for regulated product experiences.',
-  // Two short paragraphs under the headline: work, then life outside it.
+  headline: 'Raising the <span data-land>bar</span> for regulated product experiences.',
+  // Two short paragraphs under the headline: work, then life outside it. On load the asterisk bounces on each .hit phrase.
   bio: [
-    "I'm a Senior Product Designer and a self-starter who takes problems from rough idea to shipped product, and I do my best work alongside others, finding the solution together. My own pursuit of knowledge has taken me from a BFA in Graphic Design to an MS in Human-Computer Interaction and a graduate certificate in Applied AI and Machine Learning, and I love extending what I've learned to others through workshops and mentorship.",
+    "I'm a <span class='hit'>Senior Product Designer</span> and a <span class='hit'>self-starter</span> who takes problems from rough idea to shipped product, and I do my best work alongside others, finding the solution together. My own pursuit of knowledge has taken me from a <span class='hit'>BFA in Graphic Design</span> to an <span class='hit'>MS in Human-Computer Interaction</span> and a <span class='hit'>graduate certificate in Applied AI and Machine Learning</span>, and I love extending what I've learned to others through workshops and mentorship.",
     "Outside of work, you'll find me rock climbing, indoors and out, gaming on my PC, or making traditional art in graphite and acrylics.",
   ],
   description:
