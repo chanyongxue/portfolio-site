@@ -1362,8 +1362,9 @@ main {
   object-fit: cover;
 }
 
-/* Cursor pill over tile thumbnails (mouse only). It sits on the pointer and only scales:
-   it grows in on the thumbnail and shrinks away where it is when the pointer leaves. */
+/* Cursor pill over tile thumbnails (mouse only). The outer layer only follows the pointer and
+   never animates; the inner pill only scales from its own centre, so leaving a thumbnail shrinks
+   it exactly where it is and it can never drift. */
 .has-view-pill .cell .frame {
   cursor: none;
 }
@@ -1374,6 +1375,16 @@ main {
   top: 0;
   z-index: 100;
   display: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.has-view-pill .view-pill {
+  display: block;
+}
+
+.view-pill-body {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
@@ -1383,23 +1394,19 @@ main {
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
-  pointer-events: none;
+  transform: scale(0);
+  transform-origin: 50% 50%;
   opacity: 0;
-  scale: 0;
-  transition: scale 0.22s cubic-bezier(0.22, 0.75, 0.3, 1), opacity 0.18s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 0.75, 0.3, 1), opacity 0.16s ease;
 }
 
-.has-view-pill .view-pill {
-  display: inline-flex;
-}
-
-.view-pill.is-on {
+.view-pill.is-on .view-pill-body {
+  transform: scale(1);
   opacity: 1;
-  scale: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .view-pill {
+  .view-pill-body {
     transition: none;
   }
 }

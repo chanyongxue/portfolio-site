@@ -96,24 +96,63 @@ const tabs = [
   </ul>
 </section>
 
-<!-- On a mouse, the cursor over a tile becomes a "View more" pill that follows the pointer. -->
+<!-- On a mouse, the cursor over a tile's thumbnail becomes a "View more" pill. -->
 <div class="view-pill" aria-hidden="true">
-  View more
-  <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" /></svg>
+  <span class="view-pill-body">
+    View more
+    <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" /></svg>
+  </span>
 </div>
 
 <script is:inline>
   (() => {
-    // Mouse only: over a thumbnail the cursor becomes the pill, pinned to the pointer (no trailing).
-    // Leaving the thumbnail shrinks it away where it is.
-    const pill = document.querySelector('.view-pill');
-    if (!pill || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    // Each thumbnail gets its own pill: it grows in at the pointer and follows it. Leaving the
+    // thumbnail freezes that pill where it is and shrinks it away, and the next thumbnail grows a
+    // fresh one, so two pills never slide into each other. Mouse only.
+    const first = document.querySelector('.view-pill');
+    if (!first || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     document.documentElement.classList.add('has-view-pill');
-    addEventListener('pointermove', (e) => {
-      const over = e.target instanceof Element && e.target.closest('.cell .frame');
-      if (over) pill.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
-      pill.classList.toggle('is-on', !!over);
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => pill.classList.remove('is-on'));
+    const pool = [first, first.cloneNode(true)];
+    first.after(pool[1]);
+    let active = null;
+    let frame = null;
+    let x = -100;
+    let y = -100;
+
+    const place = (pill) => {
+      pill.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    };
+
+    const update = (target) => {
+      const over = target instanceof Element ? target.closest('.cell .frame') : null;
+      if (over !== frame) {
+        if (active) active.classList.remove('is-on'); // freeze and shrink in place
+        active = null;
+        frame = over;
+        if (over) {
+          // use the pill that is not still shrinking away
+          active = pool.find((p) => !p.classList.contains('is-on') && p.dataset.busy !== '1') || pool[0];
+          const body = active.firstElementChild;
+          body.style.transition = 'none';
+          active.classList.remove('is-on');
+          place(active);
+          void body.offsetWidth; // start from nothing, right at the pointer
+          body.style.transition = '';
+          active.classList.add('is-on');
+        }
+      } else if (active) {
+        place(active);
+      }
+    };
+
+    pool.forEach((p) => {
+      const body = p.firstElementChild;
+      body.addEventListener('transitionstart', () => { if (!p.classList.contains('is-on')) p.dataset.busy = '1'; });
+      body.addEventListener('transitionend', () => { if (!p.classList.contains('is-on')) p.dataset.busy = '0'; });
+    });
+    addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; update(e.target); }, { passive: true });
+    // content can scroll under a still pointer
+    addEventListener('scroll', () => update(document.elementFromPoint(x, y)), { passive: true });
+    document.addEventListener('pointerleave', () => update(null));
   })();
 </script>
