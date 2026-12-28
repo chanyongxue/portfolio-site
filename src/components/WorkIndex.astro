@@ -31,12 +31,19 @@ const tabs = [
     title: `${l.label} | ${site.name}`,
   })),
 ];
+import { LOVE_PATH, LOVE_VIEWBOX } from '../data/brush-love';
+// The headline's emphasised words are drawn in the logo's brush lettering; the text stays for screen readers and the typing effect.
+const headlineHtml = site.headline.replace(
+  /<em>(.*?)<\/em>/,
+  (_m, words) =>
+    `<em class="brush"><span class="visually-hidden">${words}</span><svg viewBox="${LOVE_VIEWBOX}" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="${LOVE_PATH}" /></svg></em>`,
+);
 ---
 
 <section class="hero">
   <!-- Glow behind the headline, drawn as ASCII characters that follow the cursor (see src/scripts/motion.js). -->
   <div class="glow" aria-hidden="true"><span class="glow-blob"></span></div>
-  <h1 data-type set:html={site.headline} />
+  <h1 data-type set:html={headlineHtml} />
 </section>
 
 <!-- Full-bleed reel under the headline, like ndstudio.gov. Decorative, so it is hidden from screen readers. -->

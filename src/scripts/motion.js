@@ -72,6 +72,17 @@
           if (b <= a) return;
           const t = document.createTextNode(text.slice(a, b));
           if (!italic) return el.append(t);
+          // Brush lettering: show the slice of the drawing that matches the letters typed so far.
+          const art = em.querySelector('svg');
+          if (art) {
+            const len = emTo - emFrom;
+            const part = document.createElement('span');
+            part.className = 'brush-part';
+            part.style.setProperty('--from', (a - emFrom) / len);
+            part.style.setProperty('--to', (b - emFrom) / len);
+            part.append(art.cloneNode(true));
+            return el.append(part);
+          }
           const e = document.createElement('em');
           e.append(t);
           el.append(e);

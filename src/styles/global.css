@@ -1254,9 +1254,37 @@ main {
   padding: clamp(96px, 14vw, 200px) 0 clamp(96px, 14vw, 200px);
 }
 
-.home .hero h1 em {
-  font-style: normal;
-  font-weight: 700;
+/* "design love" in the logo's brush lettering, sized so its x-height band is 0.62em and it sits on the baseline. */
+.hero h1 {
+  --bw: 5.467em;
+  --bh: 1.103em;
+  --bv: -0.229em;
+}
+
+.hero h1 em.brush svg,
+.hero h1 .brush-part {
+  display: inline-block;
+  height: var(--bh);
+  vertical-align: var(--bv);
+}
+
+.hero h1 em.brush svg {
+  width: var(--bw);
+  fill: currentColor;
+  overflow: visible;
+}
+
+.hero h1 .brush-part {
+  width: calc(var(--bw) * (var(--to) - var(--from)));
+  overflow: hidden;
+}
+
+.hero h1 .brush-part svg {
+  display: block;
+  width: var(--bw);
+  height: var(--bh);
+  margin-left: calc(var(--bw) * var(--from) * -1);
+  fill: currentColor;
 }
 
 .home .hero h1 {
