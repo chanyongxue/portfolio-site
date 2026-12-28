@@ -1576,11 +1576,11 @@ main {
   z-index: 40;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 46px; /* the same height as the "view" pill: 11px + 24px arrow + 11px */
+  height: 46px;
   padding: 0;
   color: #fff;
-  background: #111;
+  background: var(--ink);
   border: 0;
   border-radius: 999px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
