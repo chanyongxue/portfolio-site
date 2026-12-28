@@ -1377,7 +1377,7 @@ main {
   width: 100vw;
   margin: 0 0 clamp(64px, 8vw, 120px) -50vw;
   aspect-ratio: 12 / 5;
-  background: #efeee9;
+  background: #fff;
   overflow: hidden;
 }
 
@@ -1467,46 +1467,36 @@ main {
 
 
 
-/* Blocky snowflake logo beside the name. Hover: a quarter turn while the pixels spread. */
+/* The xue* logo. Hover: the asterisk spins a third of a turn (it has six arms, so it lands on itself). */
 .site-header .site-name {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
 }
 
 .logo {
-  width: 22px;
-  height: 22px;
+  display: block;
+  width: auto;
+  height: 30px;
   overflow: visible;
-  transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.5, 1);
 }
 
-.logo rect {
+.logo path {
   fill: var(--ink);
-  transition: transform 0.5s cubic-bezier(0.34, 1.6, 0.5, 1);
 }
 
-.logo rect.core {
-  fill: var(--accent);
+.logo-star {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.7s cubic-bezier(0.34, 1.5, 0.5, 1);
 }
 
-.site-name:hover .logo,
-.site-name:focus-visible .logo {
-  transform: rotate(90deg);
-}
-
-.site-name:hover .logo rect,
-.site-name:focus-visible .logo rect {
-  transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px));
-}
-
-.site-name:hover {
-  color: var(--ink);
+.site-name:hover .logo-star,
+.site-name:focus-visible .logo-star {
+  transform: rotate(120deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo,
-  .logo rect {
+  .logo-star {
     transition: none;
   }
 }
