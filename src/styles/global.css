@@ -1790,3 +1790,33 @@ main {
   line-height: 1.55;
   color: var(--muted);
 }
+
+/* Smaller "view" pill (34px tall); the back-to-top button stays the same height to match. */
+.view-pill-body {
+  gap: 7px;
+  padding: 8px 13px 8px 15px;
+}
+
+.view-pill .view-word {
+  height: 14px;
+}
+
+.view-pill .swirl {
+  width: 19px;
+  height: 18px;
+}
+
+.to-top {
+  width: 34px;
+  height: 34px;
+}
+
+.to-top .up-arrow {
+  width: 19px;
+  height: 18px;
+}
+
+/* With the reel moved to the Coop AI case study, the hero needs less room underneath. */
+.home .hero {
+  padding-bottom: clamp(56px, 7vw, 104px);
+}

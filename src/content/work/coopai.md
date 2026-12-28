@@ -40,6 +40,8 @@ Mortgage guidelines are updated on a regular basis, and admins at every level ne
 - **Nested collections, to ease decision paralysis.** As the list of collections grows, the UI has to adapt.
 - **Knowledge Coop's public collections, separated from a company's private ones.** That clarity helps users pick the right guidelines before they ask a question.
 
+<figure><video src="/images/work/coopai/loan-scenarios.mp4" poster="/images/work/coopai/loan-scenarios-poster.webp" width="1920" height="800" autoplay muted loop playsinline controls aria-label="In Coop AI, the Agency Guidelines menu opens: FHA, VA, Fannie Mae, Freddie Mac and USDA. VA opens a nested list where VA Circulars is pinned with an Updated on 12/06/25 tooltip, and VA Lenders Handbook is chosen. A loan officer then runs through loan scenarios, each with a different guideline selected, before sending a question about a veteran's VA loan and getting a step-by-step answer with sources. The chat narrows to a phone, which flies to Sacramento on a US map as arcs spread to cities across the country."></video><figcaption>A loan officer picks a guideline, runs through loan scenarios and gets a cited answer, from desktop to phone, for teams across the country.</figcaption></figure>
+
 ---
 
 ## From a long scroll of cards to a menu
