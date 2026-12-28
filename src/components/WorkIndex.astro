@@ -98,7 +98,10 @@ const tabs = [
 
 <!-- Once the first two tiles have scrolled away, a floating button jumps back to the top of the grid. -->
 <button class="to-top" type="button" aria-label="Back to the first project" hidden>
-  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  <svg class="up-arrow" viewBox="-10 -10 170 160" width="26" height="24" aria-hidden="true">
+    <path class="up-line" pathLength="1" d="M78 138 C72 112 82 86 75 58 C72 44 74 32 76 20" />
+    <path class="up-head" pathLength="1" d="M30 64 C46 50 60 34 76 16 C90 32 104 46 122 60" />
+  </svg>
 </button>
 <script is:inline>
   (() => {

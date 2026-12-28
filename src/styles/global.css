@@ -1602,3 +1602,39 @@ main {
   outline: 2px solid #111;
   outline-offset: 3px;
 }
+
+/* Hand-drawn up arrow, same brush weight as the "view" swirl; it draws itself in when the button appears. */
+.to-top .up-arrow {
+  overflow: visible;
+}
+.to-top .up-arrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s linear 0.25s;
+}
+.to-top.is-shown .up-line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+}
+.to-top.is-shown .up-head {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.4s;
+}
+.to-top:hover .up-arrow {
+  transform: translateY(-2px);
+}
+.to-top .up-arrow {
+  transition: transform 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top .up-arrow path,
+  .to-top.is-shown .up-arrow path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+}
