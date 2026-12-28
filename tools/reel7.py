@@ -375,7 +375,7 @@ def draw_map(ctx, t, boil):
     side = 17
     up = np.clip((t - DOT_T) / 0.3, 0, 1)
     red = t >= DOT_RED
-    for col, mask, al in ((INK, ~red, 0.78), (BURG, red, 1.0)):
+    for col, mask, al in ((INK, ~red, 0.28), (BURG, red, 0.85)):
         for i in np.nonzero(mask & (up > 0))[0]:
             k = back(up[i]) * side
             x, y = DOTS[i]
@@ -402,12 +402,13 @@ def draw_map(ctx, t, boil):
                 ctx.set_source_rgba(*BURG, 1 - q2)
                 ctx.set_line_width(6)
                 ctx.stroke()
-            k = 24 * back(seg(t, a['t1'], a['t1'] + 0.3))
-            ctx.rectangle(x - k / 2, y - k / 2, k, k)
-            fill(ctx, BURG)
-            ctx.rectangle(x - k / 5, y - k / 5, k / 2.5, k / 2.5)
-            fill(ctx, WHITE)
-            draw_device(ctx, x, y, a['kind'], back(seg(t, a['t1'] + 0.08, a['t1'] + 0.45)))
+            k = 22 * back(seg(t, a['t1'], a['t1'] + 0.3))
+            if k > 0:
+                ctx.arc(x, y, k + 7, 0, 2 * math.pi)
+                fill(ctx, WHITE)
+                ctx.arc(x, y, k, 0, 2 * math.pi)
+                fill(ctx, BURG)
+
 
 
 # ---------------------------------------------------------------- camera, cursor
@@ -904,7 +905,7 @@ CLICKS = [T_CHIP, T_SEND, T_CLICKREF]
 
 
 def draw_cursor(ctx, t, x, y, press=False):
-    for c in CLICKS + [S6 + 0.1]:
+    for c in []:  # no click marks
         q = seg(t, c - 0.02, c + 0.42)
         if 0 < q < 1:
             grow, shrink = ease_out(seg(q, 0, 0.22)), ease(seg(q, 0.55, 1))
