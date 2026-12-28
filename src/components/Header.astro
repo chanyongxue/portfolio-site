@@ -2,13 +2,12 @@
 import { site } from '../data/lenses';
 import { url } from '../lib/url';
 
-// Contact links live in the header (there is no footer). Each pill has a tooltip underneath:
+// Email and About me live in the header; LinkedIn, GitHub and DevPost are in the footer. Each pill has a tooltip underneath:
 // the email address for Email, and "Leaving portfolio" for links that open another site in a new tab.
-// Profile links and Email sit together on the left of the nav; About me sits on the right.
-const links = site.links.map((link) => ({ ...link, tip: 'Leaving portfolio', external: true }));
+// Email sits on the left of the nav and About me on the right. Profile links live in the footer.
 const email = { label: 'Email', href: `mailto:${site.email}`, tip: site.email, external: false };
 const about = { label: 'About me', href: url('/about/'), tip: '', external: false };
-const groups = [[...links, email], [about]];
+const groups = [[email], [about]];
 
 // The courtney* wordmark, drawn in the brush style of Courtney's xue* mark (her original asterisk).
 // On hover the asterisk spins (see .logo in global.css).

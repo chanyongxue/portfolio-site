@@ -1,0 +1,22 @@
+---
+import { site } from '../data/lenses';
+// Profile links, each opening in a new tab.
+---
+
+<footer class="site-footer">
+  <p class="footer-name">© {new Date().getFullYear()} {site.name}</p>
+  <nav aria-label="Elsewhere">
+    <ul class="footer-links">
+      {
+        site.links.map((link) => (
+          <li>
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</footer>
