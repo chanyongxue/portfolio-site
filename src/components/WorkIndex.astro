@@ -122,6 +122,10 @@ const headlineHtml = site.headline.replace(
       const show = !!second && second.getBoundingClientRect().bottom < 0;
       btn.classList.toggle('is-shown', show);
       btn.tabIndex = show ? 0 : -1;
+      // Never cover the footer: once it scrolls into view, ride up so the button stays above its top line.
+      const footer = document.querySelector('.site-footer');
+      const overlap = footer ? Math.max(0, innerHeight - footer.getBoundingClientRect().top) : 0;
+      btn.style.setProperty('--lift', `${overlap}px`);
     };
     btn.addEventListener('click', () => {
       const first = work.querySelector('ul > li');

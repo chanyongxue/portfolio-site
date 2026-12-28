@@ -1601,7 +1601,7 @@ main {
 .to-top {
   position: fixed;
   right: max(24px, env(safe-area-inset-right));
-  bottom: max(24px, env(safe-area-inset-bottom));
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--lift, 0px));
   z-index: 40;
   display: grid;
   place-items: center;
