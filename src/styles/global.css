@@ -1488,6 +1488,10 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .home .work-head .lens-tabs {
+    justify-self: start;
+  }
+
   .home .site-header {
     gap: 0;
   }
