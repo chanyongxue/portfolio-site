@@ -1467,7 +1467,7 @@ main {
 
 
 
-/* The xue* logo. Hover: the asterisk spins a third of a turn (it has six arms, so it lands on itself). */
+/* The courtney* logo. Hover: the asterisk spins a third of a turn (it has six arms, so it lands on itself). */
 .site-header .site-name {
   display: inline-flex;
   align-items: center;
@@ -1476,7 +1476,7 @@ main {
 .logo {
   display: block;
   width: auto;
-  height: 30px;
+  height: 32px;
   overflow: visible;
 }
 
