@@ -19,9 +19,25 @@ import numpy as np
 from reel import (PAPER, SHEET, INK, BURG, WHITE, US, Path, back, clamp, ease, ease_out, fill, lerp,
                   make_grain, pencil, rrect, seg)
 
-W, H, FPS, DUR = 1920, 800, 30, 14.0
+W, H, FPS = 1920, 800, 30
+SPEED = 1.45              # story time runs this much faster than real time
+DUR = 9.8                 # seconds of video
+
 N = int(DUR * FPS)
 GREY = (0.90, 0.89, 0.87)
+
+
+def ease(x):  # quint in-out: quick departures and arrivals, fast middle
+    x = clamp(x)
+    return 16 * x ** 5 if x < 0.5 else 1 - (-2 * x + 2) ** 5 / 2
+
+
+_back = back
+
+
+def back(x, s=2.4):  # a punchier overshoot than the shared default
+    return _back(x, s)
+
 MID = (0.55, 0.54, 0.52)
 
 # ---------------------------------------------------------------- wireframe
@@ -636,8 +652,9 @@ def shrink(t):
     return 1 - 0.93 * ease(seg(t, 7.45, 8.05))
 
 
-def draw_scene(ctx, t):
-    boil = int(t * FPS) // 4
+def draw_scene(ctx, t_real):
+    boil = int(t_real * FPS) // 4
+    t = t_real * SPEED
     cam = camera(t)
     ctx.set_source_rgb(*PAPER)
     ctx.paint()
@@ -701,12 +718,12 @@ def main():
                            '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '17',
                            '-preset', 'veryfast', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
     first = render(0.0, surf, ctx).copy()
-    fade0 = DUR - 0.8
+    fade0 = DUR - 0.6
     for i in range(N):
         t = i / FPS
         img = render(t, surf, ctx)
         if t > fade0:
-            k = ease((t - fade0) / 0.8)
+            k = ease((t - fade0) / 0.6)
             img = cv2.addWeighted(img, 1 - k, first, k, 0)
         ff.stdin.write(img.tobytes())
     ff.stdin.close()
