@@ -4,10 +4,11 @@ import { url } from '../lib/url';
 
 // Contact links live in the header (there is no footer). Each pill has a tooltip underneath:
 // the email address for Email, and "Leaving portfolio" for links that open another site in a new tab.
-// Profile links sit in the middle; Email sits on the right, like a call to action.
+// Profile links and Email sit together on the left of the nav; About me sits on the right.
 const links = site.links.map((link) => ({ ...link, tip: 'Leaving portfolio', external: true }));
 const email = { label: 'Email', href: `mailto:${site.email}`, tip: site.email, external: false };
-const groups = [links, [email]];
+const about = { label: 'About me', href: url('/about/'), tip: '', external: false };
+const groups = [[...links, email], [about]];
 
 // The courtney* wordmark, drawn in the brush style of Courtney's xue* mark (her original asterisk).
 // On hover the asterisk spins (see .logo in global.css).
@@ -34,11 +35,13 @@ const LOGO_STAR = 'M1155.00 70.00 L1152.25 70.50 L1148.75 72.25 L1146.50 74.25 L
         >
           {item.label}
           {/* Stays in the accessibility tree (opacity, not visibility), so screen readers hear it with the link. */}
-          <span class="tip" role="tooltip">
-            <span class="visually-hidden">, </span>
-            {item.tip}
-            {item.external && <span class="visually-hidden"> (opens in a new tab)</span>}
-          </span>
+          {item.tip && (
+            <span class="tip" role="tooltip">
+              <span class="visually-hidden">, </span>
+              {item.tip}
+              {item.external && <span class="visually-hidden"> (opens in a new tab)</span>}
+            </span>
+          )}
         </a>
         ))}
         </span>
