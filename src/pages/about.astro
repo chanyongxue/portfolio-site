@@ -1,0 +1,169 @@
+---
+import Base from '../layouts/Base.astro';
+import { aboutCards } from '../data/about-cards';
+import { LOGO_STAR, LOGO_VIEWBOX, LOGO_WORD } from '../data/logo';
+
+const total = String(aboutCards.length).padStart(2, '0');
+const year = new Date().getFullYear();
+// The asterisk alone, cropped from the wordmark.
+const STAR_BOX = '1092 64 126 126';
+---
+
+<Base title="About me" current="work">
+  <section class="about">
+    <div class="about-intro">
+      <h1>About me</h1>
+      <p class="about-lede">A short intro line goes here. Click the card to draw the next one.</p>
+      <div class="about-controls">
+        <button class="deck-btn" type="button" data-deck="prev" aria-label="Previous card">
+          <svg viewBox="-10 -10 170 160" width="22" height="20" aria-hidden="true"><path d="M138 70 C110 66 70 72 22 70" /><path d="M58 32 C44 46 32 58 20 70 C34 84 46 96 60 108" /></svg>
+        </button>
+        <p class="deck-count" aria-live="polite"><span data-deck="index">01</span> / {total}</p>
+        <button class="deck-btn" type="button" data-deck="next" aria-label="Next card">
+          <svg viewBox="-10 -10 170 160" width="22" height="20" aria-hidden="true"><path d="M12 70 C40 74 80 68 128 70" /><path d="M92 32 C106 46 118 58 130 70 C116 84 104 96 90 108" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="deck" data-deck="stack" role="group" aria-roledescription="card deck" aria-label="Facts about me">
+      {
+        aboutCards.map((c, i) => (
+          <div class="tcard is-down" data-hue={c.hue} data-i={i}>
+            <div
+              class="tcard-tilt"
+              role="button"
+              tabindex={i === 0 ? 0 : -1}
+              aria-label={`Card ${i + 1} of ${aboutCards.length}: ${c.title}. Press to draw the next card.`}
+            >
+              <div class="tcard-flip">
+                <article class="tcard-face tcard-front" aria-hidden="true">
+                  <header class="tc-top">
+                    <span class="tc-no">{c.no}</span>
+                    <span class="tc-stat">{c.stat}</span>
+                  </header>
+                  <div class="tc-art">
+                    <svg viewBox={STAR_BOX} aria-hidden="true"><path fill-rule="evenodd" d={LOGO_STAR} /></svg>
+                    <span class="tc-art-note">Art goes here</span>
+                  </div>
+                  <p class="tc-cat">{c.category}</p>
+                  <div class="tc-banner">
+                    <p class="tc-title">{c.title}</p>
+                    <p class="tc-sub">{c.subtitle}</p>
+                  </div>
+                  <p class="tc-ability">{c.ability}</p>
+                  <p class="tc-flavor">{c.flavor}</p>
+                  <footer class="tc-foot">
+                    <span>CC · {String(i + 1).padStart(3, '0')}/{String(aboutCards.length).padStart(3, '0')}</span>
+                    <span>© {year} Courtney Chan</span>
+                  </footer>
+                  <span class="tc-holo" aria-hidden="true"></span>
+                  <span class="tc-glare" aria-hidden="true"></span>
+                </article>
+                <div class="tcard-face tcard-back" aria-hidden="true">
+                  <div class="tb-ring">
+                    <svg class="tb-star" viewBox={STAR_BOX}><path fill-rule="evenodd" d={LOGO_STAR} /></svg>
+                    <svg class="tb-word" viewBox={LOGO_VIEWBOX}><path fill-rule="evenodd" d={LOGO_WORD} /><path fill-rule="evenodd" d={LOGO_STAR} /></svg>
+                  </div>
+                  <span class="tc-holo" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const stack = document.querySelector('[data-deck="stack"]');
+      if (!stack) return;
+      const cards = [...stack.querySelectorAll('.tcard')];
+      const count = document.querySelector('[data-deck="index"]');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let order = cards.map((_, i) => i); // order[0] is the top card
+      let busy = false;
+
+      // Lay the deck out: the top card face up, the rest face down and fanned slightly underneath.
+      const layout = () => {
+        order.forEach((ci, depth) => {
+          const el = cards[ci];
+          el.style.zIndex = String(cards.length - depth);
+          el.style.setProperty('--depth', depth);
+          const tilt = el.querySelector('.tcard-tilt');
+          tilt.tabIndex = depth === 0 ? 0 : -1;
+        });
+        count.textContent = String(order[0] + 1).padStart(2, '0');
+      };
+
+      const flipUp = (el, delay) => setTimeout(() => el.classList.remove('is-down'), reduce ? 0 : delay);
+
+      // Deal: every card starts face down; the top one turns over.
+      layout();
+      flipUp(cards[order[0]], 650);
+
+      const step = (dir) => {
+        if (busy) return;
+        busy = true;
+        const top = cards[order[0]];
+        rest();
+        if (dir > 0) {
+          // Toss the top card aside, tuck it under the deck face down, turn the next one over.
+          top.classList.add('is-tossed', 'is-down');
+          setTimeout(() => {
+            order.push(order.shift());
+            top.classList.remove('is-tossed');
+            layout();
+            flipUp(cards[order[0]], 120);
+            setTimeout(() => (busy = false), 500);
+          }, reduce ? 0 : 380);
+        } else {
+          // Pull the bottom card back to the top.
+          top.classList.add('is-down');
+          order.unshift(order.pop());
+          const back = cards[order[0]];
+          back.classList.add('is-tossed');
+          layout();
+          requestAnimationFrame(() => {
+            back.classList.remove('is-tossed');
+            flipUp(back, 260);
+            setTimeout(() => (busy = false), 600);
+          });
+        }
+      };
+
+      cards.forEach((el) => {
+        const tilt = el.querySelector('.tcard-tilt');
+        tilt.addEventListener('click', () => step(1));
+        tilt.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+        });
+      });
+      // Holographic tilt: the top card leans toward the pointer and the foil shifts with it.
+      // Measured against the deck, which never moves, so the tilting card can't slip out from under the pointer.
+      const topTilt = () => cards[order[0]].querySelector('.tcard-tilt');
+      const rest = () => cards.forEach((c) => {
+        const t = c.querySelector('.tcard-tilt');
+        t.classList.remove('is-hover');
+        t.style.setProperty('--rx', '0deg');
+        t.style.setProperty('--ry', '0deg');
+      });
+      stack.addEventListener('pointermove', (e) => {
+        if (reduce || e.pointerType === 'touch') return;
+        const r = stack.getBoundingClientRect();
+        const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+        const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+        const t = topTilt();
+        t.style.setProperty('--rx', `${(0.5 - y) * 20}deg`);
+        t.style.setProperty('--ry', `${(x - 0.5) * 26}deg`);
+        t.style.setProperty('--px', `${x * 100}%`);
+        t.style.setProperty('--py', `${y * 100}%`);
+        t.classList.add('is-hover');
+      });
+      stack.addEventListener('pointerleave', rest);
+      document.querySelector('[data-deck="next"]').addEventListener('click', () => step(1));
+      document.querySelector('[data-deck="prev"]').addEventListener('click', () => step(-1));
+    })();
+  </script>
+</Base>
