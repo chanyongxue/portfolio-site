@@ -1714,3 +1714,61 @@ main {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+/* Header: logo on the left, Email and About me together on the right, on one line at every width. */
+.home .site-header {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.home .site-nav {
+  justify-content: flex-end;
+}
+
+.home .nav-group {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 480px) {
+  .home .site-header .site-nav a {
+    padding: 0 14px;
+  }
+
+  .home .logo {
+    height: 26px;
+  }
+}
+
+/* The Email tooltip now sits near the right edge, so it hangs to the left. */
+.home .site-nav a:first-child .tip {
+  left: auto;
+  right: 0;
+}
+
+.home .site-nav a:first-child .tip::before {
+  left: auto;
+  right: 18px;
+  margin-left: 0;
+  margin-right: -5px;
+}
+
+.home .site-header .site-nav a {
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .home .site-header .site-nav a {
+    padding: 0 12px;
+  }
+
+  .home .nav-group {
+    gap: 6px;
+  }
+
+  .home .logo {
+    height: 22px;
+  }
+}
