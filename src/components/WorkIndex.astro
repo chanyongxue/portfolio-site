@@ -44,6 +44,9 @@ const headlineHtml = site.headline.replace(
   <!-- Glow behind the headline, drawn as ASCII characters that follow the cursor (see src/scripts/motion.js). -->
   <div class="glow" aria-hidden="true"><span class="glow-blob"></span></div>
   <h1 data-type set:html={headlineHtml} />
+  <div class="hero-bio">
+    {site.bio.map((para) => <p data-reveal>{para}</p>)}
+  </div>
 </section>
 
 <!-- Full-bleed reel under the headline, like ndstudio.gov. Decorative, so it is hidden from screen readers. -->

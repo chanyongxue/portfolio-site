@@ -5,10 +5,9 @@ import { LOGO_STAR, LOGO_WORD } from '../data/logo';
 
 // Email and About me live in the header; LinkedIn, GitHub and DevPost are in the footer. Each pill has a tooltip underneath:
 // the email address for Email, and "Leaving portfolio" for links that open another site in a new tab.
-// Email and About me sit together on the right, on the logo's line at every width. Profile links live in the footer.
+// Email sits on the right, on the logo's line at every width. Profile links live in the footer.
 const email = { label: 'Email', href: `mailto:${site.email}`, tip: site.email, external: false };
-const about = { label: 'About me', href: url('/about/'), tip: '', external: false };
-const groups = [[email, about]];
+const groups = [[email]];
 
 // The courtney* wordmark, drawn in the brush style of Courtney's xue* mark (her original asterisk).
 // On hover the asterisk spins (see .logo in global.css).
