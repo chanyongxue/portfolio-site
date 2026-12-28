@@ -15,7 +15,7 @@ import cairocffi as cairo
 import cv2
 import numpy as np
 
-W, H, FPS, DUR = 1920, 800, 30, 18.0
+W, H, FPS, DUR = 1920, 800, 30, 24.0
 N = int(DUR * FPS)
 PAPER = (0.937, 0.933, 0.913)
 SHEET = (0.972, 0.969, 0.955)
@@ -221,12 +221,55 @@ lanes = [Path([(-580, y), (3080, y)], seed=520 + i, n=4) for i, y in enumerate([
 FRAME_L, FRAME_T = 4510, -290
 link1 = Path([(3060, 200), (3350, 120), (3560, 330), (3420, 430), (3330, 260), (3700, 60), (4050, 160),
               (4300, -20), (FRAME_L - 30, -10)], seed=600)
-link2 = Path([(5520, 420), (5800, 470), (6050, 320), (5950, 230), (5870, 360), (6200, 420), (6550, 260),
-              (6900, 150)], seed=610)
-scrib = Path([(-1250, -140), (-980, -170), (-1040, -40), (-1110, -110), (-860, -150), (-700, -120)], seed=620)
+link2 = Path([(6840, -90), (7150, -160), (7420, 40), (7300, 140), (7230, -10), (7600, -60), (7900, 120),
+              (8150, 70)], seed=610)
 
-CUP = (7300, 40)
-ripples_t = 15.05
+CUP = (8500, 40)
+ripples_t = 20.3
+
+# ---- phone + nationwide map
+PHONE_C = (4690, 30)
+PHONE = (4486, -352, 408, 764)
+
+
+def proj(lon, lat):
+    k = 2600 / (57.8 * 0.79)
+    return (4542 + (lon + 124.8) * 0.79 * k, -585 + (49.4 - lat) * k)
+
+
+US = [(-124.7, 48.4), (-123.0, 49.0), (-95.2, 49.0), (-94.8, 49.4), (-89.6, 48.0), (-84.8, 46.5), (-82.5, 45.3),
+      (-82.4, 43.0), (-79.0, 43.3), (-76.8, 43.6), (-74.9, 45.0), (-71.5, 45.0), (-70.0, 46.7), (-69.2, 47.4),
+      (-67.8, 47.1), (-67.0, 44.8), (-70.2, 43.6), (-70.6, 42.0), (-70.0, 41.7), (-71.5, 41.3), (-73.7, 40.6),
+      (-74.0, 40.0), (-74.9, 38.9), (-75.5, 38.5), (-76.0, 37.0), (-75.5, 35.2), (-77.9, 33.9), (-79.2, 33.2),
+      (-81.0, 32.0), (-81.4, 30.4), (-80.0, 26.7), (-80.4, 25.2), (-81.1, 25.1), (-81.8, 26.5), (-82.7, 28.0),
+      (-82.9, 29.2), (-84.0, 30.0), (-85.4, 29.7), (-87.0, 30.4), (-89.6, 30.2), (-89.4, 29.1), (-90.5, 29.1),
+      (-93.8, 29.7), (-95.0, 29.2), (-97.2, 27.6), (-97.4, 25.9), (-99.1, 26.4), (-100.3, 28.0), (-101.4, 29.8),
+      (-103.1, 29.0), (-104.5, 29.6), (-106.5, 31.8), (-108.2, 31.8), (-108.2, 31.3), (-111.1, 31.3),
+      (-114.8, 32.5), (-117.1, 32.5), (-118.4, 34.0), (-120.6, 34.6), (-121.9, 36.6), (-122.5, 37.8),
+      (-123.8, 39.8), (-124.2, 41.9), (-124.1, 43.7), (-124.0, 46.3)]
+US_POLY = np.array([proj(*p) for p in US], np.float32)
+ORIGIN = np.array(proj(-121.5, 38.6))
+CITIES = [(-122.3, 47.6), (-112.1, 33.4), (-111.9, 40.8), (-104.99, 39.7), (-96.8, 32.8), (-95.4, 29.8),
+          (-94.6, 39.1), (-93.3, 44.98), (-87.6, 41.9), (-86.8, 36.2), (-84.4, 33.7), (-80.8, 35.2),
+          (-80.2, 25.8), (-77.0, 38.9), (-74.0, 40.7), (-71.06, 42.36), (-118.2, 34.05), (-90.2, 38.6)]
+CITY_PTS = [np.array(proj(*c)) for c in CITIES]
+CITY_PTS.sort(key=lambda c: np.linalg.norm(c - ORIGIN))
+ARCS = []
+for i, c in enumerate(CITY_PTS):
+    mid = (ORIGIN + c) / 2 + np.array([0, -0.18 * np.linalg.norm(c - ORIGIN)])
+    ARCS.append(dict(path=Path([ORIGIN, mid, c], seed=1000 + i, n=24), t0=15.6 + i * 0.11, c=c))
+for a in ARCS:
+    a['t1'] = a['t0'] + 0.55 + a['path'].L / 6000
+gx, gy = np.meshgrid(np.arange(4542, 7142, 30), np.arange(-585, 805, 30))
+pts = np.stack([gx.ravel(), gy.ravel()], 1).astype(np.float32)
+inside = np.array([cv2.pointPolygonTest(US_POLY, (float(x), float(y)), False) >= 0 for x, y in pts])
+DOTS = pts[inside]
+_d0 = np.linalg.norm(DOTS - ORIGIN, axis=1)
+DOT_T = 14.6 + 1.1 * _d0 / _d0.max()
+DOT_RED = np.where(_d0 < 160, 15.5 + 0.6 * _d0 / 160, 1e9)
+for a in ARCS:
+    d = np.linalg.norm(DOTS - a['c'], axis=1)
+    DOT_RED = np.minimum(DOT_RED, np.where(d < 190, a['t1'] + 0.9 * d / 190, 1e9))
 
 # Wireframe layouts (inner box coordinates). p=0 desktop, p=1 mobile.
 DW, DH, MW, MH, BAR = 980, 580, 360, 640, 44
@@ -241,6 +284,8 @@ def wire_layout(iw, mobile):
         for i, w in enumerate((380, 330, 250)):
             L[f'h{i}'] = (40, 86 + i * 46, w, 30)
         L['cta'] = (40, 238, 150, 44)
+        for i in range(4):
+            L[f'av{i}'] = (iw - 440 + i * 24, 14, 30, 30)
         L['img'] = (iw / 2 + 20, 78, iw / 2 - 60, 210)
         cw = (iw - 80 - 40) / 3
         for i in range(3):
@@ -252,6 +297,8 @@ def wire_layout(iw, mobile):
         for i, w in enumerate((iw - 32, iw - 70, iw - 120)):
             L[f'h{i}'] = (16, 66 + i * 32, w, 22)
         L['cta'] = (16, 170, 130, 36)
+        for i in range(4):
+            L[f'av{i}'] = (iw - 124 + i * 16, 14, 24, 24)
         L['img'] = (16, 222, iw - 32, 140)
         for i in range(3):
             L[f'c{i}'] = (16, 378 + i * 200, iw - 32, 184)
@@ -283,8 +330,12 @@ def camera(t):
         (8.5, 1250, -20, 0.47),
         (10.1, 5000, 10, 1.0),
         (13.3, 5000, 10, 1.0),
-        (14.7, 7440, 10, 1.12),
-        (18.0, 7440, 10, 1.12),
+        (13.9, 4760, 20, 0.92),
+        (14.3, 4760, 20, 0.92),
+        (15.8, 5842, 110, 0.52),
+        (18.6, 5842, 110, 0.52),
+        (20.0, 8640, 10, 1.12),
+        (24.0, 8640, 10, 1.12),
     ]
     for (t0, x0, y0, z0), (t1, x1, y1, z1) in zip(keys, keys[1:]):
         if t <= t1:
@@ -322,11 +373,15 @@ def cursor(t, cam):
         (10.6, ('w', (FRAME_L + 700, FRAME_T + 200))),
         (10.95, ('f', lambda tt: handle_pt(tt))),
         (12.75, ('f', lambda tt: handle_pt(tt))),
-        (13.3, ('w', (5520, 420))),
-        (14.7, ('f', lambda tt: link2.at(ease(seg(tt, 13.3, 14.7))))),
-        (15.0, ('w', (CUP[0] + 10, CUP[1] - 10))),
-        (16.2, ('w', (CUP[0] + 30, CUP[1] - 30))),
-        (18.0, ('w', (CUP[0] + 60, CUP[1] - 60))),
+        (13.5, ('w', (5000, 200))),
+        (14.05, ('w', (CTA_PT[0], CTA_PT[1]))),
+        (14.25, ('w', (CTA_PT[0], CTA_PT[1]))),
+        (15.6, ('s', (1540, 640))),
+        (18.6, ('w', link2.p[0])),
+        (20.0, ('f', lambda tt: link2.at(ease(seg(tt, 18.6, 20.0))))),
+        (20.25, ('w', (CUP[0] + 10, CUP[1] - 10))),
+        (21.5, ('w', (CUP[0] + 30, CUP[1] - 30))),
+        (24.0, ('w', (CUP[0] + 60, CUP[1] - 60))),
     ]
 
     def pos(k, tt):
@@ -347,8 +402,12 @@ def cursor(t, cam):
     return pos(keys[-1][1], t), False
 
 
+CTA_PT = (FRAME_L + 12 + 16 + 65, FRAME_T + BAR + 4 + 170 + 18)
+CLICKS = sorted([s['t0'] for s in stickies if s['s1']] + [10.35, 10.6, 10.95, 14.15, ripples_t])
+
+
 def pressing(t):
-    clicks = [s['t0'] for s in stickies if s['s1']] + [10.35, 10.6, ripples_t]
+    clicks = CLICKS
     for c in clicks:
         if c - 0.05 <= t <= c + 0.1:
             return True
@@ -462,7 +521,8 @@ def draw_wire(ctx, t, boil):
     if t > 11.0:
         ghost = Path([(x, y), (x + DW, y), (x + DW, y + DH), (x, y + DH), (x, y)], seed=800, smooth=False)
         dense = Path(np.vstack([np.linspace(ghost.p[i], ghost.p[i + 1], 30) for i in range(4)]), 800, smooth=False)
-        pencil(ctx, dense, boil, seg(t, 11.0, 11.6), 2.0, INK, amp=2, alpha=0.35, double=False)
+        pencil(ctx, dense, boil, seg(t, 11.0, 11.6), 2.0, INK, amp=2, alpha=0.35 * (1 - seg(t, 13.3, 13.8)),
+               double=False)
     ctx.save()
     sc = back(appear)
     ctx.translate(x + w / 2, y + h / 2)
@@ -495,6 +555,13 @@ def draw_wire(ctx, t, boil):
         elif key.startswith('nav'):
             ctx.rectangle(rx, ry, rw, rh)
             fill(ctx, INK, 0.75)
+        elif key.startswith('av'):
+            ctx.arc(rx + r[2] / 2, ry + rh / 2, rh / 2 * po, 0, 2 * math.pi)
+            fill(ctx, BURG if key == 'av1' else (INK if key == 'av3' else (0.85, 0.84, 0.82)))
+            ctx.arc(rx + r[2] / 2, ry + rh / 2, rh / 2 * po, 0, 2 * math.pi)
+            ctx.set_source_rgb(*WHITE)
+            ctx.set_line_width(3)
+            ctx.stroke()
         elif key == 'cta':
             rrect(ctx, rx, ry, rw, rh, rh / 2)
             fill(ctx, BURG)
@@ -513,10 +580,16 @@ def draw_wire(ctx, t, boil):
                 ctx.set_line_width(2)
                 ctx.stroke()
             else:
-                ctx.rectangle(rx + 14, ry + rh - 46, rw * 0.6, 12)
+                ctx.arc(rx + 34, ry + 34, 20, 0, 2 * math.pi)
+                fill(ctx, BURG if key == 'c1' else INK)
+                ctx.rectangle(rx + 64, ry + 22, rw * 0.45, 10)
                 fill(ctx, INK)
-                ctx.rectangle(rx + 14, ry + rh - 26, rw * 0.4, 8)
+                ctx.rectangle(rx + 64, ry + 40, rw * 0.3, 7)
                 fill(ctx, INK, 0.4)
+                ctx.rectangle(rx + 14, ry + rh - 46, rw * 0.7, 9)
+                fill(ctx, INK, 0.55)
+                ctx.rectangle(rx + 14, ry + rh - 28, rw * 0.5, 9)
+                fill(ctx, INK, 0.3)
     ctx.restore()
     rrect(ctx, x, y, w, h, 18)
     ctx.set_source_rgb(*INK)
@@ -535,7 +608,9 @@ def draw_wire(ctx, t, boil):
     ctx.restore()
     # annotation once it is mobile
     f = seg(t, 12.5, 13.1)
-    if f > 0:
+    fo = 1 - seg(t, 13.3, 13.8)
+    if f > 0 and fo > 0:
+        ctx.push_group()
         arr = Path([(x + DW - 10, y - 50), (x + (DW + MW) / 2 + 40, y - 84), (x + MW + 40, y - 54)], seed=820)
         pencil(ctx, arr, boil, f, 4, BURG, amp=2.5)
         if f >= 1:
@@ -544,6 +619,8 @@ def draw_wire(ctx, t, boil):
         text(ctx, 'mobile', x + MW + 70, y + 120, 64, BURG, alpha=seg(t, 12.8, 13.2))
         und = Path([(x + MW + 66, y + 140), (x + MW + 170, y + 136), (x + MW + 250, y + 142)], seed=830, n=6)
         pencil(ctx, und, boil, seg(t, 13.0, 13.4), 4, BURG, amp=1.5)
+        ctx.pop_group_to_source()
+        ctx.paint_with_alpha(fo)
 
 
 def draw_opart(ctx, t, cx, cy):
@@ -652,7 +729,7 @@ def draw_coffee(ctx, t, boil):
     spots = [(-260, -180), (250, -230), (-320, 40), (330, 60), (-170, -320), (190, -360)]
     for i, (dx, dy) in enumerate(spots):
         p = seg(t, ripples_t + 0.15 + i * 0.07, ripples_t + 0.55 + i * 0.07)
-        fade = 1 - seg(t, 16.6 + i * 0.05, 17.0 + i * 0.05)
+        fade = 1 - seg(t, ripples_t + 1.55 + i * 0.05, ripples_t + 1.95 + i * 0.05)
         if p <= 0 or fade <= 0:
             continue
         sc = back(p) * fade
@@ -677,18 +754,29 @@ def draw_coffee(ctx, t, boil):
 def draw_cursor(ctx, t, cam):
     (x, y), _ = cursor(t, cam)
     press = pressing(t)
-    # ripples on the coffee tap
-    for i in range(2):
-        q = seg(t, ripples_t + i * 0.12, ripples_t + 0.55 + i * 0.12)
+    # click burst: a ring and eight ticks flying out from the tip
+    for c in CLICKS:
+        q = seg(t, c, c + 0.45)
         if 0 < q < 1:
-            ctx.arc(x, y, 8 + 70 * ease_out(q), 0, 2 * math.pi)
+            e = ease_out(q)
+            big = 1.6 if c == ripples_t else 1.0
+            ctx.arc(x, y, (10 + 46 * e) * big, 0, 2 * math.pi)
             ctx.set_source_rgba(*BURG, 1 - q)
-            ctx.set_line_width(4)
+            ctx.set_line_width(5 * (1 - q) + 1)
             ctx.stroke()
-    s = 0.86 if press else 1.0
+            for k in range(8):
+                a = k * math.pi / 4 + 0.39
+                r0, r1 = (22 + 40 * e) * big, (34 + 58 * e) * big
+                ctx.move_to(x + math.cos(a) * r0, y + math.sin(a) * r0)
+                ctx.line_to(x + math.cos(a) * r1, y + math.sin(a) * r1)
+            ctx.set_source_rgba(*(INK if c != ripples_t else BURG), 1 - q)
+            ctx.set_line_width(5)
+            ctx.set_line_cap(cairo.LINE_CAP_SQUARE)
+            ctx.stroke()
+    s = 0.84 if press else 1.0
     ctx.save()
     ctx.translate(x, y)
-    ctx.scale(s * 1.25, s * 1.25)
+    ctx.scale(s * 2.1, s * 2.1)
     ctx.move_to(0, 0)
     ctx.line_to(0, 26)
     ctx.line_to(7, 20)
@@ -698,18 +786,79 @@ def draw_cursor(ctx, t, cam):
     ctx.line_to(21, 18)
     ctx.close_path()
     ctx.set_source_rgb(*WHITE)
-    ctx.set_line_width(4)
+    ctx.set_line_width(3.2)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
     ctx.stroke_preserve()
     fill(ctx, BURG)
     ctx.restore()
-    tx, ty = x + 26, y + 34
-    ctx.select_font_face('Golos Text', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    ctx.set_font_size(18)
-    tw = ctx.text_extents('Courtney')[4]
-    rrect(ctx, tx, ty, tw + 22, 30, 15)
-    fill(ctx, BURG)
-    text(ctx, 'Courtney', tx + 11, ty + 21, 18, WHITE, face='Golos Text', weight=cairo.FONT_WEIGHT_BOLD)
+
+
+def draw_phone_bezel(ctx, t):
+    a = ease_out(seg(t, 13.3, 13.85))
+    if a <= 0:
+        return
+    x, y, w, h = PHONE
+    g = 1.12 - 0.12 * a
+    ctx.save()
+    ctx.translate(PHONE_C[0], PHONE_C[1])
+    ctx.scale(g, g)
+    ctx.translate(-PHONE_C[0], -PHONE_C[1])
+    rrect(ctx, x + 12, y + 14, w, h, 62)
+    fill(ctx, INK, 0.14 * a)
+    rrect(ctx, x, y, w, h, 62)
+    fill(ctx, INK, a)
+    rrect(ctx, x + w / 2 - 50, y + 20, 100, 22, 11)
+    fill(ctx, (0.25, 0.24, 0.23), a)
+    rrect(ctx, x + w / 2 - 70, y + h - 30, 140, 8, 4)
+    fill(ctx, (0.45, 0.44, 0.42), a)
+    ctx.restore()
+
+
+def phone_shrink(t):
+    return 1 - 0.965 * ease(seg(t, 14.35, 15.35))
+
+
+def draw_us(ctx, t, boil):
+    if t < 14.5:
+        return
+    fade = 1 - seg(t, 19.4, 20.0)
+    side = 18
+    up = np.clip((t - DOT_T) / 0.35, 0, 1)
+    sc = np.where(up > 0, [back(u) for u in up], 0) * side
+    red = t >= DOT_RED
+    for col, mask in ((INK, ~red), (BURG, red)):
+        idx = np.nonzero(mask & (sc > 0))[0]
+        for i in idx:
+            x, y = DOTS[i]
+            k = sc[i]
+            ctx.rectangle(x - k / 2, y - k / 2, k, k)
+        ctx.set_source_rgba(*col, (0.82 if col is INK else 1) * fade)
+        ctx.fill()
+    for a in ARCS:
+        f = seg(t, a['t0'], a['t1'])
+        if f <= 0:
+            continue
+        pencil(ctx, a['path'], boil, ease_out(f), 4, BURG, amp=4,
+               alpha=fade * (1 - 0.6 * seg(t, a['t1'], a['t1'] + 0.7)))
+        q = seg(t, a['t1'], a['t1'] + 0.5)
+        if q > 0:
+            x, y = a['c']
+            ctx.arc(x, y, 20 + 90 * ease_out(q), 0, 2 * math.pi)
+            ctx.set_source_rgba(*BURG, (1 - q) * fade)
+            ctx.set_line_width(6)
+            ctx.stroke()
+            k = 44 * back(seg(t, a['t1'], a['t1'] + 0.3))
+            ctx.rectangle(x - k / 2, y - k / 2, k, k)
+            fill(ctx, BURG, fade)
+            ctx.rectangle(x - k / 5, y - k / 5, k / 2.5, k / 2.5)
+            fill(ctx, WHITE, fade)
+    if t > 15.2:
+        k = 60 * back(seg(t, 15.2, 15.5))
+        ox, oy = ORIGIN
+        rrect(ctx, ox - k * 0.32, oy - k / 2, k * 0.64, k, k * 0.14)
+        fill(ctx, INK, fade)
+        ctx.rectangle(ox - k * 0.22, oy - k * 0.36, k * 0.44, k * 0.6)
+        fill(ctx, BURG, fade)
 
 
 def draw_scene(ctx, t):
@@ -721,7 +870,6 @@ def draw_scene(ctx, t):
     ctx.translate(W / 2, H / 2)
     ctx.scale(cam[2], cam[2])
     ctx.translate(-cam[0], -cam[1])
-    pencil(ctx, scrib, boil, 1, 2.4, INK, amp=3)
     draw_window(ctx, t, boil)
     draw_map(ctx, t, boil)
     for s in stickies:
@@ -730,8 +878,17 @@ def draw_scene(ctx, t):
     pencil(ctx, link1, boil, f1, 4.5, INK, amp=3)
     if f1 >= 1:
         arrowhead(ctx, link1, boil, 4.5, INK, 30)
-    draw_wire(ctx, t, boil)
-    f2 = ease(seg(t, 13.3, 14.7))
+    draw_us(ctx, t, boil)
+    ps = phone_shrink(t)
+    if ps > 0.04 and t < 15.4:
+        ctx.save()
+        ctx.translate(PHONE_C[0], PHONE_C[1])
+        ctx.scale(ps, ps)
+        ctx.translate(-PHONE_C[0], -PHONE_C[1])
+        draw_phone_bezel(ctx, t)
+        draw_wire(ctx, t, boil)
+        ctx.restore()
+    f2 = ease(seg(t, 18.6, 20.0))
     pencil(ctx, link2, boil, f2, 4.5, INK, amp=3)
     if f2 >= 1:
         arrowhead(ctx, link2, boil, 4.5, INK, 30)
