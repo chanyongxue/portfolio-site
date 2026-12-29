@@ -47,26 +47,6 @@ import { LOGO_STAR } from '../data/logo';
   <h1 set:html={headlineHtml} />
   <div class="hero-bio">
     {site.bio.map((para) => <p data-reveal set:html={para} />)}
-    <p data-reveal>
-      {site.outside.before}
-      {
-        site.outside.parts.map((part) =>
-          'text' in part ? (
-            part.text
-          ) : (
-            <span class="hobby" tabindex="0">
-              <span class="hobby-emoji" aria-hidden="true">{part.hobby.emoji}</span>
-              {part.hobby.label}<span class="hobby-card"><span class="hobby-media">
-                {part.hobby.media.kind === 'video' ? (
-                  <video src={url(part.hobby.media.src)} poster={url(part.hobby.media.poster)} muted loop playsinline preload="metadata" aria-label={part.hobby.media.alt} />
-                ) : (
-                  <img src={url(part.hobby.media.src)} alt={part.hobby.media.alt} width="440" height="550" loading="lazy" />
-                )}
-              </span></span></span>
-          ),
-        )
-      }
-    </p>
   </div>
 </section>
 
@@ -434,25 +414,3 @@ import { LOGO_STAR } from '../data/logo';
   })();
 </script>
 
-<script is:inline>
-  // Hobby pills: keep each card on screen, and play the climbing clip only while its card is open.
-  document.querySelectorAll('.hobby').forEach((pill) => {
-    const card = pill.querySelector('.hobby-card');
-    const video = card.querySelector('video');
-    const open = () => {
-      const r = pill.getBoundingClientRect();
-      const cw = card.offsetWidth;
-      const want = r.left + r.width / 2 - cw / 2;
-      const left = Math.min(Math.max(12, want), innerWidth - 12 - cw);
-      card.style.setProperty('--shift', `${left - want}px`);
-      if (video) video.play().catch(() => {});
-    };
-    const close = () => {
-      if (video) video.pause();
-    };
-    pill.addEventListener('mouseenter', open);
-    pill.addEventListener('focus', open);
-    pill.addEventListener('mouseleave', close);
-    pill.addEventListener('blur', close);
-  });
-</script>
