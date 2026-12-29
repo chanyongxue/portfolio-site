@@ -275,7 +275,7 @@ import { LOGO_STAR } from '../data/logo';
     // One bounce under gravity: the apex sits a little above the higher end, and the time up and down follows
     // from it. Hops are low and quick so the ball feels light. It stretches a touch along its fall, spins with its
     // sideways speed, and the squash from the last landing springs out during the next hop instead of pausing.
-    const G = 3600; // px/s²
+    const G = 2000; // px/s²
     let vy = 0;
     let recoil = 0; // squash carried in from the previous landing
     const hop = (tx, ty, toSize = size, lift = 0) => {
@@ -284,7 +284,7 @@ import { LOGO_STAR } from '../data/logo';
       const s0 = size;
       const rot0 = rot;
       const r0 = recoil;
-      const apex = Math.min(y0, ty) - (lift || 30 + Math.min(60, Math.abs(tx - x0) * 0.08));
+      const apex = Math.min(y0, ty) - (lift || 38 + Math.min(76, Math.abs(tx - x0) * 0.1));
       const tUp = Math.sqrt((2 * (y0 - apex)) / G);
       const tDown = Math.sqrt((2 * (ty - apex)) / G);
       const T = tUp + tDown;
