@@ -207,6 +207,8 @@ import { LOGO_STAR } from '../data/logo';
   On load, the logo's asterisk drops out of the header like a ball: it lands on "bar" (the headline turns a touch bolder),
   bounces across the highlighted phrases in the bio, and comes to rest on the divider above the work grid. On the first
   scroll it rolls off to the right, then rolls back in from the left along the header to its place in the logo.
+  After that, tapping the logo drops the asterisk onto the page to play with: tap it to bounce, swipe across it to roll.
+  Tapping the logo again calls it home.
 -->
 <script define:vars={{ STAR: LOGO_STAR }}>
   (() => {
@@ -215,51 +217,93 @@ import { LOGO_STAR } from '../data/logo';
     const hits = [...document.querySelectorAll('.hero-bio .hit')];
     const head = document.querySelector('#work .work-head');
     const star = document.querySelector('.site-header .logo-star');
+    const logo = document.querySelector('.site-header .site-name');
     if (!h1 || !head || !star) return;
     const settle = () => {
       h1.classList.add('is-struck');
       hits.forEach((el) => el.classList.add('is-hit'));
     };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || scrollY > 40) return settle();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return settle();
 
     const root = document.documentElement;
-    const BIG = 1.9; // the ball's size while it bounces, relative to the logo's asterisk
+    const BIG = 1.9; // the ball's size off the logo, relative to the logo's asterisk
+    const G = 2000; // gravity, px/s²
     const r0 = star.getBoundingClientRect();
     const w = r0.width;
     const h = r0.height;
+
     const ball = document.createElement('div');
     ball.className = 'star-ball';
     ball.setAttribute('aria-hidden', 'true');
     ball.style.width = `${w}px`;
     ball.style.height = `${h}px`;
-    ball.innerHTML = `<div class="sb-squash"><svg viewBox="1098.5 70 113.5 113.5"><path fill-rule="evenodd" d="${STAR}"/></svg></div>`;
-    const squashEl = ball.firstElementChild;
+    ball.innerHTML = `<span class="sb-hit"></span><div class="sb-squash"><svg viewBox="1098.5 70 113.5 113.5"><path fill-rule="evenodd" d="${STAR}"/></svg></div>`;
+    const hit = ball.querySelector('.sb-hit');
+    const squashEl = ball.querySelector('.sb-squash');
     const svg = squashEl.firstElementChild;
+    ball.hidden = true;
+    document.body.append(ball);
 
-    // The ball is placed by its bottom centre, in page coordinates (viewport coordinates once it is fixed).
-    let x = r0.left + w / 2 + scrollX;
-    let y = r0.bottom + scrollY;
+    // The ball is placed by its bottom centre: page coordinates normally, viewport coordinates while fixed.
+    let x = 0;
+    let y = 0;
     let size = 1;
     let rot = 0;
     let sx = 1;
     let sy = 1;
+    let vy = 0;
+    let recoil = 0;
+    let fixed = false;
+    // home: in the logo · intro: the load animation · rest: on the divider after it · toy: dropped, waiting to be played with · busy: moving
+    let state = 'home';
+
     const paint = () => {
       ball.style.transform = `translate(${x - w / 2}px, ${y - h}px)`;
       squashEl.style.transform = `scale(${size * sx}, ${size * sy})`;
       svg.style.transform = `rotate(${rot}deg)`;
+      hit.style.width = `${w * size + 28}px`;
+      hit.style.height = `${h * size + 18}px`;
     };
-    paint();
-    document.body.append(ball);
-    root.classList.add('star-out');
+    const setFixed = (on) => {
+      if (on === fixed) return;
+      x += on ? -scrollX : scrollX;
+      y += on ? -scrollY : scrollY;
+      fixed = on;
+      ball.classList.toggle('is-fixed', on);
+    };
+    const setState = (s) => {
+      state = s;
+      ball.classList.toggle('is-toy', s === 'toy' || s === 'rest');
+    };
+    // Take the asterisk out of the logo: the ball appears exactly where it was.
+    const fromStar = () => {
+      const r = star.getBoundingClientRect();
+      fixed = false;
+      ball.classList.remove('is-fixed');
+      x = r.left + r.width / 2 + scrollX;
+      y = r.bottom + scrollY;
+      size = 1;
+      rot = 0;
+      sx = sy = 1;
+      paint();
+      ball.hidden = false;
+      root.classList.add('star-out');
+    };
+    const toStar = () => {
+      root.classList.remove('star-out');
+      ball.hidden = true;
+      setState('home');
+    };
 
+    // Run fn every frame for ms; fn may return false to stop early.
     const tween = (ms, fn, ease = (t) => t) =>
       new Promise((done) => {
         const t0 = performance.now();
         const step = (now) => {
           const raw = Math.min(1, (now - t0) / ms);
-          fn(ease(raw), raw);
+          const go = fn(ease(raw), raw);
           paint();
-          if (raw < 1) requestAnimationFrame(step);
+          if (raw < 1 && go !== false) requestAnimationFrame(step);
           else done();
         };
         requestAnimationFrame(step);
@@ -272,18 +316,15 @@ import { LOGO_STAR } from '../data/logo';
       return { x: r.left + r.width / 2 + scrollX, y: r.top + r.height * 0.14 + scrollY };
     };
 
-    // One bounce under gravity: the apex sits a little above the higher end, and the time up and down follows
-    // from it. Hops are low and quick so the ball feels light. It stretches a touch along its fall, spins with its
-    // sideways speed, and the squash from the last landing springs out during the next hop instead of pausing.
-    const G = 2000; // px/s²
-    let vy = 0;
-    let recoil = 0; // squash carried in from the previous landing
-    const hop = (tx, ty, toSize = size, lift = 0) => {
+    // One bounce under gravity. The apex sits a little above the higher end; the time up and down follows from it.
+    // It stretches a touch along its fall, spins with its sideways speed (plus any extra turn), and the squash
+    // from the last landing springs out during the hop instead of pausing.
+    const hop = (tx, ty, toSize = size, lift = 0, turn = 0) => {
       const x0 = x;
       const y0 = y;
       const s0 = size;
       const rot0 = rot;
-      const r0 = recoil;
+      const k0 = recoil;
       const apex = Math.min(y0, ty) - (lift || 38 + Math.min(76, Math.abs(tx - x0) * 0.1));
       const tUp = Math.sqrt((2 * (y0 - apex)) / G);
       const tDown = Math.sqrt((2 * (ty - apex)) / G);
@@ -297,9 +338,9 @@ import { LOGO_STAR } from '../data/logo';
         y = y0 + v0 * t + 0.5 * G * t * t;
         vy = v0 + G * t;
         size = s0 + (toSize - s0) * raw;
-        rot = rot0 + spin * t;
+        rot = rot0 + spin * t + turn * raw;
         const stretch = Math.min(0.12, Math.abs(vy) / 8000);
-        const kick = r0 * Math.exp(-t * 26) * Math.cos(t * 38);
+        const kick = k0 * Math.exp(-t * 26) * Math.cos(t * 38);
         sy = 1 + stretch - kick;
         sx = 1 - stretch * 0.6 + kick * 0.85;
       }).then(() => {
@@ -316,6 +357,17 @@ import { LOGO_STAR } from '../data/logo';
         sy = 1 - k;
       });
     };
+    const settleDown = async () => {
+      for (const lift of [16, 5]) {
+        await squash();
+        recoil = 0;
+        await hop(x, y, size, lift);
+      }
+      await squash();
+      sx = sy = 1;
+      recoil = 0;
+      paint();
+    };
     // What it lands on gives a little under the impact.
     const nudge = (el, px) => {
       if (!el.animate) return;
@@ -326,15 +378,160 @@ import { LOGO_STAR } from '../data/logo';
       );
     };
 
-    let landed = false;
-    let scrolled = false;
-    let rolling = false;
+    // Surfaces it can land on: the divider, the top edge of each visible project thumbnail, and the footer.
+    const surfaces = () => {
+      const list = [];
+      const add = (el, inset = 0) => {
+        if (!el || !el.getClientRects().length) return;
+        const r = el.getBoundingClientRect();
+        if (r.width < 20) return;
+        list.push({ el, left: r.left + scrollX + inset, right: r.right + scrollX - inset, top: r.top + scrollY });
+      };
+      add(head);
+      document.querySelectorAll('#work .cards > li:not([hidden]) .frame').forEach((f) => add(f, 8));
+      add(document.querySelector('.site-footer'));
+      return list;
+    };
+    const below = (px, py, skip) =>
+      surfaces()
+        .filter((s) => s.el !== skip && px >= s.left && px <= s.right && s.top >= py - 2)
+        .sort((a, b) => a.top - b.top)[0];
+    const under = () => surfaces().find((s) => Math.abs(s.top - y) < 4 && x >= s.left - 2 && x <= s.right + 2);
+    // Keep it within the page's content column.
+    const clampX = (px) => {
+      const half = (w * size) / 2 + 2;
+      const r = head.getBoundingClientRect();
+      return Math.min(Math.max(px, r.left + scrollX + half), r.right + scrollX - half);
+    };
 
-    const roll = async () => {
-      if (rolling) return;
-      rolling = true;
+    // Drop straight down (carrying any sideways speed) onto the first surface underneath.
+    const fall = async (vx = 0, skip = null) => {
+      setFixed(false);
+      let s = below(x, y, skip);
+      if (!s) return;
+      const T = () => Math.sqrt((2 * Math.max(1, s.top - y)) / G);
+      let lx = clampX(x + vx * T());
+      const s2 = below(lx, y, skip);
+      if (s2 && s2 !== s) {
+        s = s2;
+        lx = clampX(x + vx * T());
+      }
+      const x0 = x;
+      const y0 = y;
+      const rot0 = rot;
+      const t1 = T();
+      const spin = (vx / ((w * size) / 2)) * 57.3;
+      await tween(t1 * 1000, (_t, raw) => {
+        const t = raw * t1;
+        x = x0 + (lx - x0) * raw;
+        y = y0 + 0.5 * G * t * t;
+        vy = G * t;
+        rot = rot0 + spin * t;
+        const stretch = Math.min(0.12, vy / 8000);
+        sy = 1 + stretch;
+        sx = 1 - stretch * 0.6;
+      });
+      y = s.top;
+      if (s.el !== document.querySelector('.site-footer')) nudge(s.el, 2);
+      await settleDown();
+    };
+
+    // Roll along the surface it's on, slowing with friction; past an edge it falls to the next surface down.
+    const rollOn = async (dir, v0) => {
+      if (state !== 'toy' && state !== 'rest') return;
+      setState('busy');
       removeEventListener('scroll', onScroll);
-      // Roll off to the right along the divider.
+      const s = under();
+      const a = 1300;
+      const T = v0 / a;
+      const x0 = x;
+      const rot0 = rot;
+      const radius = (w * size) / 2;
+      let offEdge = null;
+      await tween(T * 1000, (_t, raw) => {
+        const t = raw * T;
+        const nx = x0 + dir * (v0 * t - 0.5 * a * t * t);
+        if (s && (nx < s.left || nx > s.right)) {
+          offEdge = dir * (v0 - a * t);
+          return false;
+        }
+        x = clampX(nx);
+        rot = rot0 + ((x - x0) / radius) * 57.3;
+      });
+      if (offEdge !== null) await fall(offEdge, s.el);
+      setState('toy');
+    };
+    const tapBounce = async () => {
+      if (state !== 'toy' && state !== 'rest') return;
+      setState('busy');
+      removeEventListener('scroll', onScroll);
+      recoil = 0;
+      await hop(x, y, size, 90, 360);
+      await settleDown();
+      setState('toy');
+    };
+
+    // Tap: bounce. Drag sideways (touch or mouse): roll. With a mouse, a quick sideways pass across the ball
+    // with no button held also rolls it; it has to enter on one side and leave on the other, so a click never rolls.
+    const speed = (v) => Math.min(950, Math.max(380, v * 0.8));
+    let down = null;
+    let swiped = false;
+    let enter = null;
+    hit.addEventListener('pointerdown', (e) => {
+      if (state !== 'toy' && state !== 'rest') return;
+      down = { x: e.clientX, y: e.clientY, t: performance.now() };
+      swiped = false;
+      hit.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    hit.addEventListener('pointermove', (e) => {
+      if (!down || swiped) return;
+      const dx = e.clientX - down.x;
+      const dy = e.clientY - down.y;
+      if (Math.abs(dx) > 22 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swiped = true;
+        const dt = Math.max(0.05, (performance.now() - down.t) / 1000);
+        rollOn(Math.sign(dx), speed(Math.abs(dx) / dt));
+      }
+    });
+    hit.addEventListener('pointerup', (e) => {
+      if (!down) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      if (!swiped && moved < 10) tapBounce();
+      down = null;
+      enter = null;
+    });
+    hit.addEventListener('pointercancel', () => (down = null));
+    // Fast mouse moves skip over the ball in a few samples, so remember where the pointer was just before it
+    // entered: the pass counts from there.
+    let last = null;
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') last = { x: e.clientX, y: e.clientY, t: performance.now() };
+    }, { passive: true });
+    hit.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || e.buttons) return (enter = null);
+      enter = last && performance.now() - last.t < 120 ? last : { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
+    hit.addEventListener('pointerleave', (e) => {
+      const from = enter;
+      enter = null;
+      if (!from || down || e.buttons) return;
+      const r = hit.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const dx = e.clientX - from.x;
+      const dy = e.clientY - from.y;
+      const dt = (performance.now() - from.t) / 1000;
+      // Entered on one side of the ball and left on the other, mostly sideways, and briskly.
+      const crossed = (from.x - cx) * (e.clientX - cx) < 0;
+      if (crossed && Math.abs(dx) >= r.width * 0.6 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 0.7) {
+        rollOn(Math.sign(dx), speed(Math.abs(dx) / Math.max(0.05, dt)));
+      }
+    });
+
+    // Roll off to the right, then back in from the left along the header into the logo.
+    const rollHome = async () => {
+      setState('busy');
+      removeEventListener('scroll', onScroll);
       const x0 = x;
       const rot0 = rot;
       const end = scrollX + innerWidth + w * size;
@@ -347,8 +544,7 @@ import { LOGO_STAR } from '../data/logo';
         },
         (t) => t * t,
       );
-      // Roll back in from the left along the header, shrinking to the logo's size, and settle in place.
-      ball.classList.add('is-fixed');
+      setFixed(true);
       const L = star.getBoundingClientRect();
       const tx = L.left + L.width / 2;
       const start = -w * BIG;
@@ -368,39 +564,92 @@ import { LOGO_STAR } from '../data/logo';
         (t) => 1 - Math.pow(1 - t, 3),
       );
       // Rock back and forth a little as it settles, like a wheel coming to a stop.
-      const rest = rot;
+      const resting = rot;
       await tween(480, (_t, raw) => {
         const t = raw * 0.48;
-        rot = rest + 14 * Math.exp(-t * 9) * Math.sin(t * 26);
+        rot = resting + 14 * Math.exp(-t * 9) * Math.sin(t * 26);
       });
-      rot = rest;
-      paint();
-      root.classList.remove('star-out');
-      ball.remove();
+      rot = resting;
+      toStar();
     };
     const onScroll = () => {
-      scrolled = true;
-      if (landed) roll();
+      if (state === 'rest') rollHome();
     };
-    addEventListener('scroll', onScroll, { passive: true });
 
+    // Tapping the logo while the asterisk is home pops it out and drops it onto whatever is below.
+    // Tapping the logo while it's out calls it back.
+    const detach = async () => {
+      setState('busy');
+      fromStar();
+      const y0 = y;
+      await tween(
+        260,
+        (t) => {
+          y = y0 - 16 * Math.sin(t * Math.PI * 0.5);
+          size = 1 + (BIG - 1) * t;
+          rot = -40 * t;
+        },
+        (t) => 1 - Math.pow(1 - t, 2),
+      );
+      await fall(40);
+      setState('toy');
+    };
+    const recall = async () => {
+      setState('busy');
+      setFixed(true);
+      const L = star.getBoundingClientRect();
+      recoil = 0;
+      await hop(L.left + L.width / 2, L.bottom, 1, 40, -360);
+      rot = 0;
+      toStar();
+    };
+    if (logo) {
+      logo.addEventListener('click', (e) => {
+        if (state === 'home') {
+          e.preventDefault();
+          detach();
+        } else {
+          e.preventDefault();
+          if (state === 'toy' || state === 'rest') recall();
+        }
+      });
+    }
+
+    // If the layout moves under it (a filter tab, a resize), let it drop onto whatever is beneath now.
+    let relayout = 0;
+    const onLayout = () => {
+      clearTimeout(relayout);
+      relayout = setTimeout(async () => {
+        if (state !== 'toy' && state !== 'rest') return;
+        const was = state;
+        setState('busy');
+        x = clampX(x);
+        if (!under()) await fall(0);
+        setState(was);
+      }, 600);
+    };
+    addEventListener('resize', onLayout);
+    document.querySelectorAll('.lens-tabs a').forEach((a) => a.addEventListener('click', onLayout));
+
+    // On load: drop from the logo onto "bar", bounce through the bio, come to rest on the divider.
+    if (scrollY > 40) return settle();
+    setState('intro');
+    fromStar();
+    addEventListener('scroll', onScroll, { passive: true });
     (async () => {
       await wait(300);
       const a = target(land || h1);
       await hop(a.x, a.y, BIG, 30);
       h1.classList.add('is-struck');
       nudge(h1, 3);
-      // Straight on through the phrases, no pauses: each landing springs right into the next hop.
       for (const el of hits) {
         const p = target(el);
         await hop(p.x, p.y);
         el.classList.add('is-hit');
         nudge(el, 2);
       }
-      // Onto the divider, then two small settling bounces.
       const d = head.getBoundingClientRect();
-      const rest = d.left + scrollX + Math.min(48, d.width * 0.08);
-      await hop(rest, d.top + scrollY);
+      await hop(d.left + scrollX + Math.min(48, d.width * 0.08), d.top + scrollY);
       for (const lift of [18, 6]) {
         await squash();
         recoil = 0;
@@ -408,8 +657,11 @@ import { LOGO_STAR } from '../data/logo';
       }
       await squash();
       sx = sy = 1;
-      landed = true;
-      if (scrolled) roll();
+      recoil = 0;
+      paint();
+      settle();
+      setState('rest');
+      if (scrollY > 0) rollHome();
     })();
   })();
 </script>

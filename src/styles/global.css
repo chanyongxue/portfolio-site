@@ -1870,3 +1870,19 @@ main {
   color: var(--ink);
 }
 
+
+/* Once dropped, the asterisk can be tapped and swiped: a hit area a little bigger than the ball catches the pointer. */
+.sb-hit {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.star-ball.is-toy .sb-hit {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
