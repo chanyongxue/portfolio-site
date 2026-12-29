@@ -292,23 +292,25 @@ import { LOGO_STAR } from '../data/logo';
       return { x: r.left + r.width / 2 + scrollX, y: r.top + r.height * 0.14 + scrollY };
     };
 
-    // One bounce under real gravity: the apex sits a little above the higher end, and the time up and down
-    // follows from it, so long drops take longer than short hops. The ball stretches along its fall as it speeds
-    // up and spins with its sideways speed.
-    const G = 2600; // px/s²
+    // One bounce under gravity: the apex sits a little above the higher end, and the time up and down follows
+    // from it. Hops are low and quick so the ball feels light. It stretches a touch along its fall, spins with its
+    // sideways speed, and the squash from the last landing springs out during the next hop instead of pausing.
+    const G = 3600; // px/s²
     let vy = 0;
+    let recoil = 0; // squash carried in from the previous landing
     const hop = (tx, ty, toSize = size, lift = 0) => {
       const x0 = x;
       const y0 = y;
       const s0 = size;
       const rot0 = rot;
-      const apex = Math.min(y0, ty) - (lift || 46 + Math.min(96, Math.abs(tx - x0) * 0.13));
+      const r0 = recoil;
+      const apex = Math.min(y0, ty) - (lift || 30 + Math.min(60, Math.abs(tx - x0) * 0.08));
       const tUp = Math.sqrt((2 * (y0 - apex)) / G);
       const tDown = Math.sqrt((2 * (ty - apex)) / G);
       const T = tUp + tDown;
       const vx = (tx - x0) / T;
       const v0 = -G * tUp;
-      const spin = (vx / ((w * BIG) / 2)) * 57.3 * 0.55; // deg per second, like a ball rolling through the air
+      const spin = (vx / ((w * BIG) / 2)) * 57.3 * 0.5;
       return tween(T * 1000, (_t, raw) => {
         const t = raw * T;
         x = x0 + vx * t;
@@ -316,14 +318,17 @@ import { LOGO_STAR } from '../data/logo';
         vy = v0 + G * t;
         size = s0 + (toSize - s0) * raw;
         rot = rot0 + spin * t;
-        const k = Math.min(0.2, Math.abs(vy) / 5200);
-        sy = 1 + k;
-        sx = 1 - k * 0.6;
+        const stretch = Math.min(0.12, Math.abs(vy) / 8000);
+        const kick = r0 * Math.exp(-t * 26) * Math.cos(t * 38);
+        sy = 1 + stretch - kick;
+        sx = 1 - stretch * 0.6 + kick * 0.85;
+      }).then(() => {
+        recoil = Math.min(0.24, Math.abs(vy) / 3600);
       });
     };
     // Impact: squash by how hard it hit, then wobble back like rubber.
     const squash = (impact = vy) => {
-      const amt = Math.min(0.38, Math.abs(impact) / 2600);
+      const amt = Math.min(0.26, Math.abs(impact) / 3200);
       return tween(320, (_t, raw) => {
         const t = raw * 0.32;
         const k = amt * Math.exp(-t * 14) * Math.cos(t * 34);
@@ -400,25 +405,25 @@ import { LOGO_STAR } from '../data/logo';
     addEventListener('scroll', onScroll, { passive: true });
 
     (async () => {
-      await wait(450);
+      await wait(300);
       const a = target(land || h1);
-      await hop(a.x, a.y, BIG, 36);
+      await hop(a.x, a.y, BIG, 30);
       h1.classList.add('is-struck');
-      nudge(h1, 4);
-      await squash();
+      nudge(h1, 3);
+      // Straight on through the phrases, no pauses: each landing springs right into the next hop.
       for (const el of hits) {
         const p = target(el);
         await hop(p.x, p.y);
         el.classList.add('is-hit');
-        nudge(el, 3);
-        await squash();
+        nudge(el, 2);
       }
-      // Onto the divider, then a couple of smaller and smaller bounces before it settles.
+      // Onto the divider, then two small settling bounces.
       const d = head.getBoundingClientRect();
       const rest = d.left + scrollX + Math.min(48, d.width * 0.08);
       await hop(rest, d.top + scrollY);
-      for (const lift of [26, 9]) {
+      for (const lift of [18, 6]) {
         await squash();
+        recoil = 0;
         await hop(x + lift * 0.4, y, size, lift);
       }
       await squash();
