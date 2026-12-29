@@ -35,8 +35,19 @@ export const site = {
   // Two short paragraphs under the headline: work, then life outside it. On load the asterisk bounces on each .hit phrase.
   bio: [
     "I'm a <span class='hit'>Senior Product Designer</span> and a <span class='hit'>self-starter</span> who takes problems from rough idea to shipped product, and I do my best work alongside others, finding the solution together. My own pursuit of knowledge has taken me from a <span class='hit'>BFA in Graphic Design</span> to an <span class='hit'>MS in Human-Computer Interaction</span> and a <span class='hit'>graduate certificate in Applied AI and Machine Learning</span>, and I love extending what I've learned to others through workshops and mentorship.",
-    "Outside of work, you'll find me rock climbing, indoors and out, gaming on my PC, or making traditional art in graphite and acrylics.",
   ],
+  // The second paragraph: hobbies as pills; hovering one shows a small card above it.
+  outside: {
+    before: "Outside of work, you'll find me ",
+    parts: [
+      { hobby: { emoji: '🧗', label: 'rock climbing', media: { kind: 'video', src: '/images/home/climbing.mp4', poster: '/images/home/climbing-poster.webp', alt: 'Courtney climbing a bouldering wall at the gym' } } },
+      { text: ' indoors and out, ' },
+      { hobby: { emoji: '🎮', label: 'gaming on my PC', media: { kind: 'image', src: '/images/home/gaming.webp', alt: 'Courtney throwing a peace sign outside the Next Level arcade' } } },
+      { text: ', or making ' },
+      { hobby: { emoji: '🎨', label: 'traditional art', media: { kind: 'image', src: '/images/home/traditional-art.webp', alt: 'An ink illustration by Courtney: a hand holding a phone that reads Android User Detected' } } },
+      { text: ' in graphite and acrylics.' },
+    ],
+  },
   description:
     'Courtney Chan is a Senior Product Designer at Knowledge Coop, designing user-centric and data-driven solutions.',
   email: 'courtneychan.design@gmail.com',
