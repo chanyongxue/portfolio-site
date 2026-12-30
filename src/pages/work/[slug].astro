@@ -4,6 +4,7 @@ import { contentHtml } from '../../lib/content-html';
 import Base from '../../layouts/Base.astro';
 import { lenses } from '../../data/lenses';
 import { url, asset } from '../../lib/url';
+import ToTop from '../../components/ToTop.astro';
 
 export async function getStaticPaths() {
   const all = (await getCollection('work', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
@@ -33,11 +34,11 @@ const facts = [
   <article>
     <header class="case-head">
       <nav class="crumbs mono" aria-label="Breadcrumb">
-        <a href={url('/#work')}>All work</a>
+        <a href={url('/#work')}><span aria-hidden="true">←</span> All work</a>
         {lensLinks.map((l) => <a href={url(l.path)}>{l.label}</a>)}
       </nav>
       <p class="mono muted">{data.title}</p>
-      <h1 data-type>{data.headline}</h1>
+      <h1>{data.headline}</h1>
       {data.intro && <p class="intro">{data.intro}</p>}
     </header>
 
@@ -110,7 +111,17 @@ const facts = [
   </article>
 
   <a class="next" href={url(`/work/${next.id}/`)}>
-    <span class="mono muted">Next project</span>
-    <span class="title">{next.data.title} <span class="arrow" aria-hidden="true">→</span></span>
+    <span class="next-text">
+      <span class="next-label">Next project</span>
+      <span class="title">{next.data.title}</span>
+    </span>
+    <span class="next-go" aria-hidden="true">
+      <svg viewBox="-10 -10 170 160" width="26" height="24">
+        <path d="M78 138 C72 112 82 86 75 58 C72 44 74 32 76 20"></path>
+        <path d="M30 64 C46 50 60 34 76 16 C90 32 104 46 122 60"></path>
+      </svg>
+    </span>
   </a>
+
+  <ToTop label="Back to the top" showAfter=".case-head" />
 </Base>

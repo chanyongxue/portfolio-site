@@ -1,0 +1,44 @@
+---
+// Floating back-to-top button with the hand-drawn brush arrow. It appears once the element matched by `showAfter`
+// has scrolled off the top of the screen, rides up above the footer instead of covering it, and scrolls to
+// `target` (or the top of the page).
+interface Props {
+  label: string;
+  showAfter: string;
+  target?: string;
+}
+const { label, showAfter, target = '' } = Astro.props;
+---
+
+<button class="to-top" type="button" aria-label={label} data-show-after={showAfter} data-target={target} hidden>
+  <svg class="up-arrow" viewBox="-10 -10 170 160" width="26" height="24" aria-hidden="true">
+    <path class="up-line" pathLength="1" d="M78 138 C72 112 82 86 75 58 C72 44 74 32 76 20"></path>
+    <path class="up-head" pathLength="1" d="M30 64 C46 50 60 34 76 16 C90 32 104 46 122 60"></path>
+  </svg>
+</button>
+<script is:inline>
+  (() => {
+    const btn = document.querySelector('.to-top');
+    if (!btn) return;
+    const after = document.querySelector(btn.dataset.showAfter);
+    if (!after) return;
+    btn.hidden = false;
+    const update = () => {
+      const show = after.getBoundingClientRect().bottom < 0;
+      btn.classList.toggle('is-shown', show);
+      btn.tabIndex = show ? 0 : -1;
+      const footer = document.querySelector('.site-footer');
+      const overlap = footer ? Math.max(0, innerHeight - footer.getBoundingClientRect().top) : 0;
+      btn.style.setProperty('--lift', `${overlap}px`);
+    };
+    btn.addEventListener('click', () => {
+      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const target = btn.dataset.target && document.querySelector(btn.dataset.target);
+      if (target) target.scrollIntoView({ behavior, block: 'start' });
+      else scrollTo({ top: 0, behavior });
+    });
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  })();
+</script>

@@ -1894,3 +1894,301 @@ main {
 .star-ball.is-held .sb-hit {
   cursor: grabbing;
 }
+
+/* ---------- Case studies, in the homepage's language: Golos throughout, white pills and rounded white cards,
+   ink instead of the old burgundy, no mono labels or serif display type. ---------- */
+.home .mono {
+  font-family: var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.home .case-head {
+  gap: 16px;
+  padding-top: clamp(32px, 5vw, 64px);
+}
+
+/* Breadcrumbs as white pills, like the header links. */
+.home .crumbs {
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.home .crumbs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border-radius: 999px;
+  transition: box-shadow 0.15s;
+}
+
+.home .crumbs a:hover {
+  box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.07);
+}
+
+.home .crumbs a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Project name: the same bold label as "Latest initiatives". */
+.home .case-head > p.mono {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.home .case-head h1 {
+  max-width: 18em;
+  font-size: clamp(32px, 3.6vw, 52px);
+  font-weight: 450;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.home .case-head .headline {
+  font-family: var(--sans);
+}
+
+.home .case-head .intro {
+  max-width: 40em;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Project facts in one white card. */
+.home .facts {
+  gap: 0 8px;
+  padding: 8px 24px;
+  background: #fff;
+  border: 0;
+  border-radius: 16px;
+}
+
+.home .facts > div {
+  padding: 16px 16px 16px 0;
+}
+
+.home .facts dt {
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.home .facts dd {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* Metrics as white cards: big Golos numbers in ink, tags as pills. */
+.home .metrics {
+  gap: 12px;
+  padding: 12px 0 0;
+}
+
+.home .metrics li {
+  gap: 8px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 16px;
+}
+
+.home .metrics .value,
+.home .metrics li:first-child .value {
+  font-family: var(--sans);
+  font-size: clamp(30px, 20cqi, 64px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.home .metrics .label {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.home .metrics .tags {
+  gap: 6px;
+}
+
+.home .metrics .tag,
+.home .metrics .tag:first-child {
+  padding: 4px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  background: rgb(0 0 0 / 0.06);
+  border: 0;
+  border-radius: 999px;
+}
+
+.home .metrics .tag:first-child {
+  color: #fff;
+  background: var(--ink);
+}
+
+/* Media with the same rounded corners as the homepage thumbnails. */
+.home .cover,
+.home .prose figure img,
+.home .prose figure video,
+.home .prose .gallery img,
+.home .prose .embed {
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.home .cover {
+  background: none;
+}
+
+.home .cover img,
+.home .cover video {
+  border-radius: 12px;
+}
+
+.home .feature-video figcaption,
+.home .prose figcaption {
+  padding-top: 12px;
+  font-size: 15px;
+  background: none;
+}
+
+/* Section labels in the bold label style instead of mono caps. */
+.home .prose > .kicker {
+  margin-bottom: 6px;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.home .prose > h2 {
+  font-weight: 450;
+  letter-spacing: -0.02em;
+}
+
+.home .prose > h3,
+.home .prose > h4 {
+  font-weight: 500;
+}
+
+.home .prose > blockquote {
+  padding: 20px 24px;
+  font-family: var(--sans);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 450;
+  line-height: 1.3;
+  background: #fff;
+  border-left: 0;
+  border-radius: 16px;
+}
+
+.home .prose .button {
+  min-height: 40px;
+  padding: 0 18px;
+  font-family: var(--sans);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 999px;
+  transition: box-shadow 0.15s;
+}
+
+.home .prose .button:hover {
+  border: 0;
+  box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.07);
+}
+
+/* Next project: a white card with the bold label, the title, and the brush arrow in an ink circle. */
+.home .next {
+  align-items: center;
+  margin-top: clamp(48px, 7vw, 88px);
+  padding: 24px 24px 24px 28px;
+  background: #fff;
+  border: 0;
+  border-radius: 16px;
+  transition: box-shadow 0.15s;
+}
+
+.home .next:hover {
+  box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.03);
+}
+
+.home .next:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.next-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.next-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.home .next .title {
+  font-family: var(--sans);
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 450;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.next-go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+.next-go svg {
+  overflow: visible;
+  transform: rotate(90deg);
+  transition: transform 0.35s cubic-bezier(0.22, 0.75, 0.3, 1);
+}
+
+.next-go path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home .next:hover .next-go svg {
+  transform: rotate(90deg) translateY(-5px);
+}
+
+@media (max-width: 760px) {
+  .home .facts {
+    padding: 4px 20px;
+  }
+
+  .home .next {
+    padding: 20px;
+  }
+}
