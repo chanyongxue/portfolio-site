@@ -1886,3 +1886,11 @@ main {
   cursor: pointer;
   touch-action: none;
 }
+
+.star-ball.is-toy .sb-hit {
+  cursor: grab;
+}
+
+.star-ball.is-held .sb-hit {
+  cursor: grabbing;
+}
