@@ -34,7 +34,7 @@ export const site = {
   headline: 'Raising the <span data-land>bar</span> for regulated product experiences.',
   // The bio under the headline. On load the asterisk bounces on each .hit phrase.
   bio: [
-    "I'm a <span class='hit'>Senior Product Designer</span> and a <span class='hit'>self-starter</span> who takes problems from rough idea to shipped product, and I do my best work alongside others, finding the solution together. My own pursuit of knowledge has taken me from a <span class='hit'>BFA in Graphic Design</span> to an <span class='hit'>MS in Human-Computer Interaction</span> and a <span class='hit'>graduate certificate in Applied AI and Machine Learning</span>, and I love extending what I've learned to others through workshops and mentorship.",
+    "I'm a <span class='hit'>Senior Product Designer</span> and a <span class='hit'>self-starter</span> who takes problems from rough idea to shipped product, and I do my best work alongside others, finding the solution together. My own pursuit of knowledge has taken me from a <span class='hit'>BFA in Graphic Design</span> to an <span class='hit'>MS in Human-Computer Interaction</span> and a <span class='hit'>graduate certificate in Applied AI and Machine Learning</span>, and I love extending what I've learned to others through workshops.",
   ],
   description:
     'Courtney Chan is a Senior Product Designer at Knowledge Coop, designing user-centric and data-driven solutions.',
