@@ -2192,3 +2192,28 @@ main {
     padding: 20px;
   }
 }
+
+/* On phones, side-by-side galleries become a two-column grid instead of one squeezed row.
+   A pair of wide images stacks full width, and an odd last image takes the whole row. */
+@media (max-width: 760px) {
+  .home .prose .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+  }
+
+  .home .prose .gallery > *,
+  .home .prose .gallery.tall > * {
+    flex: none;
+    width: auto;
+  }
+
+  .home .prose .gallery:not(.tall) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .home .prose .gallery:not(.tall):has(> :nth-child(2):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
