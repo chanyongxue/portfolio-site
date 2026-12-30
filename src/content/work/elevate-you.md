@@ -50,9 +50,3 @@ Elevate You started from the success stories from Author of My Life. To scale th
 <figure><img src="/images/work/elevate-you/gamification.webp" alt="Snapshot of the badges offered in the app" width="2246" height="1615"></figure>
 
 <figure><img src="/images/work/elevate-you/create-community.webp" alt="Create community screens" width="3038" height="1615"></figure>
-
----
-
-## If I could go back in time, what would I do differently?
-
-Because the project shifted project managers mid-way during the design phase, the transition of knowledge had slight barriers which required me to attend additional meetings with the new PM and CTO to help bridge any knowledge gaps. To aid in communications, I would’ve included more annotations to my work so there’s clear identifiers on features for the team.

@@ -54,9 +54,3 @@ With the updated version of the logo, I simplified it while keeping the key elem
 <img src="/images/work/parkking/search-feature.webp" alt="Search feature" width="1615" height="1615">
 <img src="/images/work/parkking/reporting.webp" alt="Reporting" width="2246" height="1615">
 </div>
-
----
-
-## If I could go back in time, what would I do differently?
-
-Knowing what I know now, I would’ve gone the extra mile to create a more detailed information architecture map with specific examples from existing applications — outside what was made in reference to the statement of work that was provided. I learned that for many partners I work with, they share the common pain-point of interpreting UX flows and understanding why certain methodologies are industry-standard. With providing real examples and explanations paired with a map that’s in parallel to their application, this can help bridge the knowledge gap.

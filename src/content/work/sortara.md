@@ -77,9 +77,3 @@ The CEO of Sortara had many ideas for the brand during the initial design phase.
 <figure><img src="/images/work/sortara/sortara-wordpress-mock.webp" alt="WordPress mockup" width="5183" height="2282"></figure>
 
 <figure><img src="/images/work/sortara/sortara-admin-mock.webp" alt="Mockup of the admin site" width="5183" height="2282"></figure>
-
----
-
-## If I could go back in time, what would I do differently?
-
-Due to the complexity of the application and its admin portal, I would’ve constructed a more robust information architecture map of the overall application. This push would’ve helped resolve a lot of concerns that arose in the beginning stages of the design phase. The client had introduced an idea for a product she didn’t have a firm vision of so to guide her through the process took longer than the usual timeline. Since this client was more objective orientated, an information architecture map that could be iterated on would’ve saved a lot of time and efficiency.
