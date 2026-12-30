@@ -22,7 +22,7 @@ serves: "Profiles that surface the certifications, communities and work that peo
 order: 0
 ---
 
-<figure><video src="/images/work/next-gen-profile/next-gen-profile-walkthrough.mp4" poster="/images/work/next-gen-profile/next-gen-profile-walkthrough-poster.webp" width="1920" height="1080" autoplay muted loop playsinline controls aria-label="Walkthrough of the redesigned profile: the cursor reads the profile details and shared communities, scans each column, then hovers a recent activity item to open its content preview"></video><figcaption>A walkthrough of the Next Gen profile: details at a glance, shared communities, and an activity feed that previews content on hover.</figcaption></figure>
+<figure><video src="/images/work/next-gen-profile/next-gen-profile-walkthrough.mp4" poster="/images/work/next-gen-profile/next-gen-profile-walkthrough-poster.webp" width="1920" height="1080" autoplay muted loop playsinline aria-label="Walkthrough of the redesigned profile: the cursor reads the profile details and shared communities, scans each column, then hovers a recent activity item to open its content preview"></video><figcaption>A walkthrough of the Next Gen profile: details at a glance, shared communities, and an activity feed that previews content on hover.</figcaption></figure>
 
 ---
 

@@ -44,7 +44,7 @@ When others are on your page, the stack leads with them: the label reads "On thi
 
 Hovering any avatar opens a profile preview card. It shows profile info only, never the page or area the person is on. Online people who don't fit in the stack roll into a count: with 24 online and 7 shown, that's +17. Hovering the count opens "17 more online."
 
-<figure><video src="/images/work/avatar-stack/stack-hover.mp4" poster="/images/work/avatar-stack/stack-hover-poster.webp" width="1920" height="1080" autoplay muted loop playsinline controls aria-label="Hovering an avatar darkens the photo and opens a profile preview card for Maya Chen. Then hovering +17 opens a list of 17 more people online."></video><figcaption>Hover an avatar for a profile preview. Hover the count to see everyone else online.</figcaption></figure>
+<figure><video src="/images/work/avatar-stack/stack-hover.mp4" poster="/images/work/avatar-stack/stack-hover-poster.webp" width="1920" height="1080" autoplay muted loop playsinline aria-label="Hovering an avatar darkens the photo and opens a profile preview card for Maya Chen. Then hovering +17 opens a list of 17 more people online."></video><figcaption>Hover an avatar for a profile preview. Hover the count to see everyone else online.</figcaption></figure>
 
 ---
 
@@ -57,7 +57,7 @@ Hovering any avatar opens a profile preview card. It shows profile info only, ne
 
 People come and go without anyone touching the page. Someone coming online is added on the far left while the others glide right, and the count bumps. Someone going offline fades and shrinks in place, the stack closes the gap, and the next person fills the end.
 
-<figure><video src="/images/work/avatar-stack/stack-joinleave.mp4" poster="/images/work/avatar-stack/stack-joinleave-poster.webp" width="1920" height="1080" autoplay muted loop playsinline controls aria-label="Someone comes online: a new avatar scales in on the far left, the others glide right, the seventh slides into the count and it bumps from +17 to +18. Then someone goes offline: their avatar fades and shrinks, the rest glide left and a new person fills the end."></video><figcaption>Join and leave, live.</figcaption></figure>
+<figure><video src="/images/work/avatar-stack/stack-joinleave.mp4" poster="/images/work/avatar-stack/stack-joinleave-poster.webp" width="1920" height="1080" autoplay muted loop playsinline aria-label="Someone comes online: a new avatar scales in on the far left, the others glide right, the seventh slides into the count and it bumps from +17 to +18. Then someone goes offline: their avatar fades and shrinks, the rest glide left and a new person fills the end."></video><figcaption>Join and leave, live.</figcaption></figure>
 
 ---
 

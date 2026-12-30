@@ -46,7 +46,7 @@ Edit mode turns the homepage into the editor. Every section offers the same four
 
 In the legacy product, a section's settings applied to everything in it. In Edit mode, admins can set the emphasis of a single item. Hovering a card shows small, medium and large display options: medium spans two-thirds of the section and large spans its full width, with the other items reflowing around it. The card's Edit button opens its display options, so it can be shown as an embed or a link.
 
-<figure><video src="/images/work/next-gen-homepage/homepage-emphasis.mp4" poster="/images/work/next-gen-homepage/homepage-emphasis-poster.webp" width="1920" height="1080" autoplay muted loop playsinline controls aria-label="Hovering a card in Edit mode shows its toolbar. Choosing medium widens the card to two-thirds of the section and the next card wraps below; choosing large widens it to the full section. Then the card's Edit button opens its options to display it as an embed or a link."></video><figcaption>Medium spans two-thirds of the section, large the full width. Edit opens the display options.</figcaption></figure>
+<figure><video src="/images/work/next-gen-homepage/homepage-emphasis.mp4" poster="/images/work/next-gen-homepage/homepage-emphasis-poster.webp" width="1920" height="1080" autoplay muted loop playsinline aria-label="Hovering a card in Edit mode shows its toolbar. Choosing medium widens the card to two-thirds of the section and the next card wraps below; choosing large widens it to the full section. Then the card's Edit button opens its options to display it as an embed or a link."></video><figcaption>Medium spans two-thirds of the section, large the full width. Edit opens the display options.</figcaption></figure>
 
 ---
 
@@ -54,7 +54,7 @@ In the legacy product, a section's settings applied to everything in it. In Edit
 
 People can open content right on the homepage instead of navigating away. A note opens in place to read in full, and admins can edit it from that same view.
 
-<figure><video src="/images/work/next-gen-homepage/homepage-preview.mp4" poster="/images/work/next-gen-homepage/homepage-preview-poster.webp" width="1920" height="1080" autoplay muted loop playsinline controls aria-label="Clicking Read full note opens the note in place over the homepage. Then Edit note opens the editor in the same spot."></video><figcaption>Read a note in place, then edit it without leaving the page.</figcaption></figure>
+<figure><video src="/images/work/next-gen-homepage/homepage-preview.mp4" poster="/images/work/next-gen-homepage/homepage-preview-poster.webp" width="1920" height="1080" autoplay muted loop playsinline aria-label="Clicking Read full note opens the note in place over the homepage. Then Edit note opens the editor in the same spot."></video><figcaption>Read a note in place, then edit it without leaving the page.</figcaption></figure>
 
 ---
 
@@ -62,4 +62,4 @@ People can open content right on the homepage instead of navigating away. A note
 
 In the legacy product, every change went live the moment you made it. In Edit mode, changes stay a draft. Admins can rearrange the whole page from one panel, preview it, and publish only when they're ready. That's when the homepage updates for everyone.
 
-<figure><video src="/images/work/next-gen-homepage/homepage-publish.mp4" poster="/images/work/next-gen-homepage/homepage-publish-poster.webp" width="1920" height="1080" autoplay muted loop playsinline controls aria-label="The Arrange page contents panel opens beside the page, listing each section and its items with move up and move down controls. Then Publish updates the live homepage."></video><figcaption>Arrange from one panel, then publish when it's ready.</figcaption></figure>
+<figure><video src="/images/work/next-gen-homepage/homepage-publish.mp4" poster="/images/work/next-gen-homepage/homepage-publish-poster.webp" width="1920" height="1080" autoplay muted loop playsinline aria-label="The Arrange page contents panel opens beside the page, listing each section and its items with move up and move down controls. Then Publish updates the live homepage."></video><figcaption>Arrange from one panel, then publish when it's ready.</figcaption></figure>
