@@ -609,6 +609,7 @@ import ToTop from './ToTop.astro';
     setState('intro');
     fromStar();
     (async () => {
+      await (window.__greeted || Promise.resolve());
       await wait(300);
       const a = target(land || h1);
       await hop(a.x, a.y, BIG, 30);

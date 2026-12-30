@@ -2217,3 +2217,41 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* First-visit greeting: covers the homepage while 歡迎! / bienvenue! / welcome! flip up, then lifts away. */
+.greet {
+  display: none;
+}
+
+.is-greeting {
+  overflow: hidden;
+}
+
+.is-greeting .greet {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+
+.greet-words {
+  position: relative;
+  width: 100%;
+  height: 1.25em;
+  font-size: clamp(44px, 8vw, 96px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-align: center;
+  perspective: 700px;
+}
+
+.greet-words span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  backface-visibility: hidden;
+}

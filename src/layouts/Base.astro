@@ -17,9 +17,11 @@ interface Props {
   description?: string;
   image?: string;
   current?: 'work';
+  /** Show the first-visit greeting (homepage only). */
+  greet?: boolean;
 }
 
-const { title, description = site.description, image, current } = Astro.props;
+const { title, description = site.description, image, current, greet = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, Product Designer`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // The 404 page has no address of its own, so it gets no canonical link and stays out of search results.
@@ -46,8 +48,103 @@ const ogImage = image ? new URL(asset(image), Astro.site).href : undefined;
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    {
+      greet && (
+        <script is:inline>
+          // First visit only (and not with reduced motion): cover the page with the greeting until it has played.
+          // window.__greeted resolves when it's gone, so the homepage intro can wait for it.
+          (() => {
+            let seen = false;
+            try {
+              // ?greet in the address replays it, for reviewing.
+              seen = localStorage.getItem('cc-greeted') === '1' && !/[?&]greet\b/.test(location.search);
+            } catch (e) {}
+            if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              window.__greeted = Promise.resolve();
+              return;
+            }
+            document.documentElement.classList.add('is-greeting');
+            window.__greeted = new Promise((r) => (window.__greetDone = r));
+          })();
+        </script>
+      )
+    }
   </head>
   <body class={current === 'work' ? 'home' : undefined}>
+    {
+      greet && (
+        <div class="greet" aria-hidden="true">
+          <div class="greet-words">
+            <span lang="zh-Hant">歡迎!</span>
+            <span lang="fr">bienvenue!</span>
+            <span>welcome!</span>
+          </div>
+        </div>
+      )
+    }
+    {
+      greet && (
+        <script is:inline>
+          // Each greeting flips up into place and flips up out of the way for the next; after "welcome!" the cover
+          // lifts off the page. A tap, click or key press skips it.
+          (() => {
+            const root = document.documentElement;
+            const el = document.querySelector('.greet');
+            if (!el) return;
+            if (!root.classList.contains('is-greeting')) return el.remove();
+            try {
+              localStorage.setItem('cc-greeted', '1');
+            } catch (e) {}
+            const words = [...el.querySelectorAll('.greet-words span')];
+            const IN = [
+              { transform: 'translateY(55%) rotateX(-85deg)', opacity: 0 },
+              { transform: 'translateY(0) rotateX(0deg)', opacity: 1 },
+            ];
+            const OUT = [
+              { transform: 'translateY(0) rotateX(0deg)', opacity: 1 },
+              { transform: 'translateY(-55%) rotateX(85deg)', opacity: 0 },
+            ];
+            const flip = { duration: 460, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.15)', fill: 'forwards' };
+            const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+            let over = false;
+            const finish = async (quick) => {
+              if (over) return;
+              over = true;
+              removeEventListener('pointerdown', skip);
+              removeEventListener('keydown', skip);
+              const lift = el.animate(
+                quick
+                  ? [{ opacity: 1 }, { opacity: 0 }]
+                  : [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }],
+                { duration: quick ? 220 : 620, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'forwards' },
+              );
+              await lift.finished.catch(() => {});
+              el.remove();
+              root.classList.remove('is-greeting');
+              if (window.__greetDone) window.__greetDone();
+            };
+            const skip = () => finish(true);
+            addEventListener('pointerdown', skip);
+            addEventListener('keydown', skip);
+            (async () => {
+              for (let i = 0; i < words.length; i++) {
+                if (over) return;
+                words[i].animate(IN, flip);
+                await wait(700);
+                if (over) return;
+                if (i < words.length - 1) {
+                  // The old word flips up and away first; the next one follows it up from below.
+                  words[i].animate(OUT, { ...flip, duration: 300, easing: 'cubic-bezier(0.5, 0, 0.75, 0)' });
+                  await wait(180);
+                }
+              }
+              await wait(200);
+              finish(false);
+            })();
+          })();
+        </script>
+      )
+    }
     <a class="skip mono" href="#main">Skip to content</a>
     <div class="wrap">
       <Header />
